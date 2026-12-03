@@ -1,4 +1,4 @@
-import { useState, useEffect } from "preact/hooks";
+import { useState, useEffect, useCallback } from "preact/hooks";
 import "botc-character-sheet/style.css";
 import { logUsage } from "./utils/logger";
 import type { Script } from "botc-script-checker";
@@ -31,6 +31,38 @@ import { mergeAndValidateOptions } from "./utils/optionsValidation";
 import type { ValidationIssue } from "./types/validation";
 import "./app.css";
 import { FancyDoc, ScriptOptions, TeensyDoc } from "botc-character-sheet";
+
+const APPEARANCE_ICON_SCALE: Record<string, number> = {
+  normal: 1.7,
+  compact: 1.6,
+  "super-compact": 1.5,
+  "mega-compact": 1.4,
+};
+
+/**
+ * Apply the side effects of changing one option on others: picking an
+ * appearance sets its icon scale, and picking a title font loads that font's
+ * spacing defaults. Only call this for changes the user makes (or that the
+ * app makes on their behalf), never when restoring saved options, so that
+ * saved fine-tuning survives a reload or library load.
+ */
+function withDerivedOptions(
+  prev: ScriptOptions,
+  next: ScriptOptions,
+): ScriptOptions {
+  let result = next;
+  if (next.appearance !== prev.appearance) {
+    const iconScale = APPEARANCE_ICON_SCALE[next.appearance];
+    if (iconScale !== undefined) result = { ...result, iconScale };
+  }
+  if (next.titleStyle.font !== prev.titleStyle.font) {
+    const defaults = TITLE_FONT_DEFAULTS[next.titleStyle.font];
+    if (defaults) {
+      result = { ...result, titleStyle: { ...result.titleStyle, ...defaults } };
+    }
+  }
+  return result;
+}
 
 // Check if we're in view mode (URL pattern: /view/:id)
 function getViewModeId(): string | null {
@@ -137,10 +169,17 @@ function EditMode() {
     }
   }, [sharedOptions]);
 
+  // Auto-compaction should also shrink icons, as if the user had picked it
+  const setOptionsWithDerived = useCallback(
+    (updater: (prev: ScriptOptions) => ScriptOptions) =>
+      setOptions((prev) => withDerivedOptions(prev, updater(prev))),
+    [],
+  );
+
   // Auto-detect overflow and adjust compactness
   useOverflowDetection({
     options,
-    setOptions,
+    setOptions: setOptionsWithDerived,
     script,
   });
 
@@ -192,38 +231,11 @@ function EditMode() {
     updateActiveScript(rawScript, options, name);
   }, [rawScript, options, updateActiveScript]);
 
-  // Auto-adjust icon scale when appearance changes
-  useEffect(() => {
-    if (options.appearance === "compact") {
-      setOptions((prev) => ({ ...prev, iconScale: 1.6 }));
-    } else if (options.appearance === "super-compact") {
-      setOptions((prev) => ({ ...prev, iconScale: 1.5 }));
-    } else if (options.appearance === "mega-compact") {
-      setOptions((prev) => ({ ...prev, iconScale: 1.4 }));
-    } else {
-      setOptions((prev) => ({ ...prev, iconScale: 1.7 }));
-    }
-  }, [options.appearance]);
-
-  // Auto-update title style defaults when title font changes
-  useEffect(() => {
-    const defaults = TITLE_FONT_DEFAULTS[options.titleStyle.font];
-    if (defaults) {
-      setOptions((prev) => ({
-        ...prev,
-        titleStyle: {
-          ...prev.titleStyle,
-          ...defaults,
-        },
-      }));
-    }
-  }, [options.titleStyle.font]);
-
   const updateOption = <K extends keyof ScriptOptions>(
     key: K,
     value: ScriptOptions[K],
   ) => {
-    setOptions((prev) => ({ ...prev, [key]: value }));
+    setOptions((prev) => withDerivedOptions(prev, { ...prev, [key]: value }));
   };
 
   const handleLoadExample = () => {
