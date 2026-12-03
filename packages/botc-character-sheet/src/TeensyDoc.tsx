@@ -11,6 +11,7 @@ import { SheetBack } from "./pages/SheetBack";
 
 import "./TeensyDoc.css";
 import { NightSheet } from "./pages/NightSheet";
+import { CustomFontFace, CUSTOM_TITLE_FONT } from "./components/CustomFontFace";
 
 type TeensyDocProps = {
   script: ParsedScript;
@@ -28,7 +29,7 @@ export const TeensyDoc = ({
   const options = hasCustomFont
     ? {
         ...rawOptions,
-        titleStyle: { ...rawOptions.titleStyle, font: "CustomTitleFont" },
+        titleStyle: { ...rawOptions.titleStyle, font: CUSTOM_TITLE_FONT },
       }
     : rawOptions;
 
@@ -48,7 +49,7 @@ export const TeensyDoc = ({
   return (
     <div className="sheet-wrapper teensy">
       {hasCustomFont && (
-        <style>{`@font-face { font-family: "CustomTitleFont"; src: url("${rawOptions.titleStyle.customFontUrl}"); }`}</style>
+        <CustomFontFace url={rawOptions.titleStyle.customFontUrl} />
       )}
       {Array.from({ length: numberOfSheets }).map(
         (_, i) =>

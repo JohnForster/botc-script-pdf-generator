@@ -10,6 +10,7 @@ import {
 } from "./utils/scriptUtils";
 import "./FancyDoc.css";
 import { InfoSheet } from "./pages/InfoSheet";
+import { CustomFontFace, CUSTOM_TITLE_FONT } from "./components/CustomFontFace";
 
 export type FancyDocProps = {
   script: ParsedScript;
@@ -27,7 +28,7 @@ export function FancyDoc({
   const options = hasCustomFont
     ? {
         ...rawOptions,
-        titleStyle: { ...rawOptions.titleStyle, font: "CustomTitleFont" },
+        titleStyle: { ...rawOptions.titleStyle, font: CUSTOM_TITLE_FONT },
       }
     : rawOptions;
 
@@ -43,7 +44,7 @@ export function FancyDoc({
   return (
     <div className="sheet-wrapper">
       {hasCustomFont && (
-        <style>{`@font-face { font-family: "CustomTitleFont"; src: url("${rawOptions.titleStyle.customFontUrl}"); }`}</style>
+        <CustomFontFace url={rawOptions.titleStyle.customFontUrl} />
       )}
       {Array(options.numberOfCharacterSheets)
         .fill(true)
