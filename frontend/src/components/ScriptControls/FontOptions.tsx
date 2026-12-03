@@ -1,6 +1,7 @@
 import { Select } from "../ui";
 import { TitleStyle } from "../../types/options";
 import { useSavedFonts } from "../../hooks/useSavedFonts";
+import { useFontLoadError } from "../../hooks/useFontLoadError";
 
 const TITLE_FONT_OPTIONS = [
   { value: "Alice in Wonderland", label: "Alice in Wonderland" },
@@ -57,6 +58,7 @@ export function FontOptions({
   const { savedFonts, saveFont, deleteFont } = useSavedFonts();
   const customUrl = titleStyle.customFontUrl.trim();
   const selectedSavedFont = savedFonts.find((f) => f.url === customUrl);
+  const fontLoadError = useFontLoadError(customUrl);
 
   const fontOptions = [
     ...TITLE_FONT_OPTIONS,
@@ -145,6 +147,11 @@ export function FontOptions({
         <p className="print-options-hint">
           Overrides the font selection above.
         </p>
+        {fontLoadError && (
+          <p className="error-message font-load-error" role="alert">
+            {fontLoadError}
+          </p>
+        )}
       </div>
       <div className="form-control">
         <label className="form-control-label">
