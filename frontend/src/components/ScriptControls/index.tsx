@@ -142,10 +142,10 @@ export function ScriptControls({
             <CollapsibleSection title="Font" defaultOpen={false}>
               <FontOptions
                 titleStyle={options.titleStyle}
-                onTitleStyleChange={(key, value) =>
+                onTitleStyleChange={(changes) =>
                   onOptionChange("titleStyle", {
                     ...options.titleStyle,
-                    [key]: value,
+                    ...changes,
                   })
                 }
               />

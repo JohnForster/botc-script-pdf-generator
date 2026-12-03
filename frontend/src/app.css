@@ -1383,3 +1383,12 @@ select.form-control-input:focus {
     display: none;
   }
 }
+
+.font-save-button:hover {
+  background: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+}
+
+.form-control--inline-action .form-control-label {
+  flex: 0 1 auto;
+}

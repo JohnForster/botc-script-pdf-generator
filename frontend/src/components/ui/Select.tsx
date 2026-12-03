@@ -1,13 +1,26 @@
+import type { ComponentChildren } from "preact";
+
 interface SelectProps {
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  children?: ComponentChildren;
 }
 
-export function Select({ label, value, options, onChange }: SelectProps) {
+export function Select({
+  label,
+  value,
+  options,
+  onChange,
+  children,
+}: SelectProps) {
   return (
-    <div className="form-control">
+    <div
+      className={
+        children ? "form-control form-control--inline-action" : "form-control"
+      }
+    >
       <label className="form-control-label">
         <span className="form-control-text">{label}</span>
         <select
@@ -22,6 +35,7 @@ export function Select({ label, value, options, onChange }: SelectProps) {
           ))}
         </select>
       </label>
+      {children}
     </div>
   );
 }
