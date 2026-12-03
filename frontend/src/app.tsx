@@ -344,6 +344,11 @@ function EditMode() {
     setOptions(merged);
     setOptionsIssues(issues);
     loadSavedScript(saved.id);
+  };
+
+  const handleEditSavedScript = (saved: (typeof savedScripts)[number]) => {
+    // Already previewing it from the library, so just switch view
+    if (saved.id !== activeScriptId) handleLoadSavedScript(saved);
     setShowLibrary(false);
   };
 
@@ -376,6 +381,7 @@ function EditMode() {
               savedScripts={savedScripts}
               activeScriptId={activeScriptId}
               onLoad={handleLoadSavedScript}
+              onEdit={handleEditSavedScript}
               onDelete={deleteScript}
               onClose={() => setShowLibrary(false)}
             />

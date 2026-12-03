@@ -104,6 +104,13 @@
   color: var(--text-tertiary);
 }
 
+.saved-script-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.saved-script-edit,
 .saved-script-delete {
   display: flex;
   align-items: center;
@@ -115,6 +122,11 @@
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.saved-script-edit:hover {
+  background: var(--card-bg);
+  color: var(--text-primary);
 }
 
 .saved-script-delete:hover {
