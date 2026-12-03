@@ -56,6 +56,7 @@ function EditMode() {
     updateActiveScript,
     deleteScript,
     loadSavedScript,
+    unloadActiveScript,
     activeScriptId,
   } = useSavedScripts();
 
@@ -81,7 +82,12 @@ function EditMode() {
     handleSort,
     handleSaveScript,
     updateScriptMetadata,
-  } = useScriptLoader();
+  } = useScriptLoader(
+    // A script loaded from outside the library (paste, upload, URL) is a new,
+    // unsaved script: unload the active saved entry first so auto-save
+    // doesn't overwrite it
+    unloadActiveScript,
+  );
 
   const allIssues = [...optionsIssues, ...scriptIssues];
 
@@ -221,9 +227,11 @@ function EditMode() {
   };
 
   const handleLoadExample = () => {
+    unloadActiveScript();
     loadScript(exampleScript as Script);
   };
   const handleLoadExampleTeensyville = () => {
+    unloadActiveScript();
     loadScript(exampleTeensyville as Script);
     updateOption("teensy", true);
   };

@@ -73,12 +73,15 @@ export function useSavedScripts() {
     [],
   );
 
+  // Stop auto-saving to the active entry without touching the entry itself
+  const unloadActiveScript = useCallback(() => {
+    activeIdRef.current = null;
+    setActiveScriptId(null);
+  }, []);
+
   const deleteScript = (id: string) => {
     setSavedScripts((prev) => prev.filter((s) => s.id !== id));
-    if (activeIdRef.current === id) {
-      activeIdRef.current = null;
-      setActiveScriptId(null);
-    }
+    if (activeIdRef.current === id) unloadActiveScript();
   };
 
   const loadSavedScript = useCallback((id: string) => {
@@ -92,6 +95,7 @@ export function useSavedScripts() {
     updateActiveScript,
     deleteScript,
     loadSavedScript,
+    unloadActiveScript,
     activeScriptId,
   };
 }
