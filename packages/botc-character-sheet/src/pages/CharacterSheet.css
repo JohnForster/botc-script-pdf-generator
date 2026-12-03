@@ -393,7 +393,7 @@
   padding: var(--print-bleed);
 }
 .author-credit p {
-  font-size: 2.5mm;
+  font-size: 3mm;
   margin: 0;
 }
 
@@ -476,7 +476,7 @@
 .jinx-text {
   font-family:
     "Trade Gothic", "Trade Gothic Next", "Helvetica Neue", Arial, sans-serif;
-  font-size: 2.6mm;
+  font-size: 3mm;
   line-height: 1.2;
   margin: 0;
   color: #222;
@@ -493,7 +493,7 @@
 
 .loric-name {
   font-family: "Goudy Old Style";
-  font-size: 3mm;
+  font-size: 3.3mm;
   padding-top: 0;
 }
 
