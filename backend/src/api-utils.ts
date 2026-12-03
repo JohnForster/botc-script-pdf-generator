@@ -1,6 +1,7 @@
 import { NetworkPayload, ParsedScript } from "botc-character-sheet";
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
+import sharp from "sharp";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -169,47 +170,162 @@ const CONTENT_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
 };
 
+// Limits on resources fetched from user-supplied URLs (custom fonts, character
+// icons, logos), so a huge or slow file can't exhaust the function's memory,
+// time or bandwidth.
+const MAX_RESOURCE_BYTES = 20 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 60 * 1024 * 1024; // per render
+const RESOURCE_TIMEOUT_MS = 15_000;
+// Decoded size guard against "decompression bombs": small files with enormous
+// dimensions that need gigabytes of memory once Chromium decodes them.
+const MAX_IMAGE_PIXELS = 50_000_000;
+
+class ResourceRejected extends Error {}
+
 /**
- * Serves requests for `${assetBase}/fonts/*` and `${assetBase}/images/*` from
- * the bundled copy of frontend/public. Anything not found on disk (or not under
- * the asset base, e.g. custom character icons) falls through to the network.
+ * Downloads `url`, aborting as soon as it exceeds MAX_RESOURCE_BYTES, the
+ * render's shared byte budget is spent, or it takes longer than
+ * RESOURCE_TIMEOUT_MS. Every byte received counts against `budget`, including
+ * bytes of downloads that are then rejected, so it bounds actual bandwidth.
+ */
+async function fetchCapped(url: string, budget: { used: number }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RESOURCE_TIMEOUT_MS);
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    const declared = Number(response.headers.get("content-length"));
+    if (declared > MAX_RESOURCE_BYTES) {
+      throw new ResourceRejected(`declared size ${declared} bytes`);
+    }
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    reader = response.body?.getReader();
+    while (reader) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      budget.used += value.byteLength;
+      if (size > MAX_RESOURCE_BYTES) {
+        throw new ResourceRejected(`exceeded ${MAX_RESOURCE_BYTES} bytes`);
+      }
+      if (budget.used > MAX_TOTAL_BYTES) {
+        throw new ResourceRejected(`render exceeded ${MAX_TOTAL_BYTES} bytes`);
+      }
+      chunks.push(value);
+    }
+    return {
+      status: response.status,
+      contentType:
+        response.headers.get("content-type") ?? "application/octet-stream",
+      body: Buffer.concat(chunks),
+    };
+  } finally {
+    clearTimeout(timer);
+    // If we stopped early, close the connection so the server stops sending.
+    reader?.cancel().catch(() => {});
+    controller.abort();
+  }
+}
+
+/** Rejects raster images whose decoded size would be excessive. */
+async function checkImageDimensions(body: Buffer, contentType: string) {
+  if (!contentType.startsWith("image/") || contentType.includes("svg")) return;
+  let pixels: number;
+  try {
+    const {
+      width = 0,
+      height = 0,
+      pages = 1,
+    } = await sharp(body, {
+      limitInputPixels: false,
+    }).metadata();
+    pixels = width * height * pages;
+  } catch {
+    return; // Format sharp can't read; the byte cap still applies
+  }
+  if (pixels > MAX_IMAGE_PIXELS) {
+    throw new ResourceRejected(`image too large (${pixels} pixels)`);
+  }
+}
+
+/**
+ * Intercepts every request the page makes:
+ * - `${assetBase}/fonts/*` and `${assetBase}/images/*` are served from the
+ *   bundled copy of frontend/public when present.
+ * - Other http(s) requests (e.g. custom fonts and character icons) are fetched
+ *   by the server with size, time and image-dimension limits.
+ * - Everything else (file:, ftp:, non-GET, ...) is blocked.
  */
 export async function serveBundledAssets(page: BrowserPage, assetBase: string) {
-  if (!publicDir) return;
   const root = publicDir;
   let served = 0;
+  const budget = { used: 0 };
   await page.setRequestInterception(true);
-  page.on("request", (request) => {
+  page.on("request", async (request) => {
     if (request.isInterceptResolutionHandled()) return;
     const url = request.url();
-    const path = URL.canParse(url)
-      ? decodeURIComponent(new URL(url).pathname)
-      : "";
+    const parsed = URL.canParse(url) ? new URL(url) : null;
+
+    if (parsed?.protocol === "data:" || parsed?.protocol === "blob:") {
+      request.continue();
+      return;
+    }
+    if (
+      !parsed ||
+      !["http:", "https:"].includes(parsed.protocol) ||
+      request.method() !== "GET"
+    ) {
+      console.warn(`Blocked request: ${request.method()} ${url}`);
+      request.abort("blockedbyclient").catch(() => {});
+      return;
+    }
+
+    const path = decodeURIComponent(parsed.pathname);
     const isAssetPath = BUNDLED_PREFIXES.some((prefix) =>
       path.startsWith(prefix),
     );
-    if (isAssetPath && !url.startsWith(assetBase + "/")) {
-      console.warn(`Asset not under asset base ${assetBase}: ${url}`);
-    } else if (isAssetPath) {
+    if (isAssetPath && root && url.startsWith(assetBase + "/")) {
       const filePath = normalize(join(root, path));
-      if (!filePath.startsWith(root + sep) || !existsSync(filePath)) {
-        console.warn(`Asset not in bundle, using network: ${url}`);
-      } else {
+      if (filePath.startsWith(root + sep) && existsSync(filePath)) {
         served++;
-        request.respond({
-          status: 200,
-          contentType:
-            CONTENT_TYPES[extname(filePath).toLowerCase()] ??
-            "application/octet-stream",
-          headers: { "Access-Control-Allow-Origin": "*" },
-          body: readFileSync(filePath),
-        });
+        request
+          .respond({
+            status: 200,
+            contentType:
+              CONTENT_TYPES[extname(filePath).toLowerCase()] ??
+              "application/octet-stream",
+            headers: { "Access-Control-Allow-Origin": "*" },
+            body: readFileSync(filePath),
+          })
+          .catch(() => {});
         return;
       }
+      console.warn(`Asset not in bundle, using network: ${url}`);
     }
-    request.continue();
+
+    try {
+      const resource = await fetchCapped(url, budget);
+      await checkImageDimensions(resource.body, resource.contentType);
+      await request.respond({
+        status: resource.status,
+        contentType: resource.contentType,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: resource.body,
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`Rejected resource ${url}: ${reason}`);
+      request
+        .abort(error instanceof ResourceRejected ? "blockedbyclient" : "failed")
+        .catch(() => {});
+    }
   });
-  page.once("load", () => console.log(`Served ${served} bundled assets`));
+  page.once("load", () =>
+    console.log(
+      `Served ${served} bundled assets, fetched ${(budget.used / 1048576).toFixed(1)} MB`,
+    ),
+  );
 }
 
 export function corsHeaders(origin: string | null): HeadersInit {
