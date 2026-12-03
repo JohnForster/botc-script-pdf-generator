@@ -7,6 +7,10 @@ interface ChangelogEntry {
 
 const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-03",
+    changes: ["Logos can now be adjusted and styled"],
+  },
+  {
     date: "2026-11-15",
     changes: [
       "Greatly reduce generated PDF file sizes",

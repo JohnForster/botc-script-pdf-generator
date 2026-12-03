@@ -13,6 +13,7 @@ export type {
   NightOrderEntry,
   NightOrders,
   TitleStyle,
+  LogoStyle,
   ScriptOptions,
   ParsedScript,
   NetworkPayload,

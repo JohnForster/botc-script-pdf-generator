@@ -120,12 +120,19 @@
   transform: scaleX(-1);
 }
 
+/* The logo is sized by height so it always fills the title band, rather than
+   by max-width/max-height (which made wide logos tiny). The user's offsets
+   are applied via translate so they never affect layout. */
 .script-logo {
-  max-width: 35mm;
-  max-height: 23mm;
+  --logo-base-height: 23mm;
+  height: calc(var(--logo-base-height) * var(--logo-scale, 1));
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
   margin-right: 1mm;
   margin-top: -2mm;
   margin-bottom: -2mm;
+  translate: var(--logo-offset-x, 0mm) var(--logo-offset-y, 0mm);
 }
 
 .sheet-author {
@@ -289,8 +296,7 @@
 }
 
 .appearance-compact .script-logo {
-  max-width: 33mm;
-  max-height: 21mm;
+  --logo-base-height: 21mm;
 }
 
 /* Super-compact appearance */
@@ -317,8 +323,7 @@
 }
 
 .appearance-super-compact .script-logo {
-  max-width: 31mm;
-  max-height: 19.5mm;
+  --logo-base-height: 19.5mm;
 }
 
 /* Mega-compact appearance */
@@ -352,8 +357,7 @@
 }
 
 .appearance-mega-compact .script-logo {
-  max-width: 29mm;
-  max-height: 18mm;
+  --logo-base-height: 18mm;
 }
 
 .sheet-footer {

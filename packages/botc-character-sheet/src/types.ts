@@ -49,10 +49,21 @@ export interface TitleStyle {
   customFontUrl: string;
 }
 
+export interface LogoStyle {
+  /** Multiplier on the logo's default height (which matches the title band). */
+  scale: number;
+  /** Horizontal nudge in mm (positive moves right). Doesn't affect layout, so
+   *  the title never reflows. */
+  offsetX: number;
+  /** Vertical nudge in mm (positive moves down). Doesn't affect layout. */
+  offsetY: number;
+}
+
 export interface ScriptOptions {
   color: string | string[];
   logo: string;
   showLogo: boolean;
+  logoStyle: LogoStyle;
   showTitle: boolean;
   showAuthor: boolean;
   showJinxes: boolean;

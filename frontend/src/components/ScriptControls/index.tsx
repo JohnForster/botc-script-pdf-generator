@@ -4,6 +4,7 @@ import { CollapsibleSection } from "../ui";
 import { UploadSection } from "./UploadSection";
 import { AppearanceOptions } from "./AppearanceOptions";
 import { FontOptions } from "./FontOptions";
+import { LogoOptions } from "./LogoOptions";
 import { CharacterSheetOptions } from "./CharacterSheetOptions";
 import { CharacterSheetBackOptions } from "./CharacterSheetBackOptions";
 import { PrintOptions } from "./PrintOptions";
@@ -128,6 +129,15 @@ export function ScriptControls({
                 onLogoChange={onLogoChange}
               />
             </CollapsibleSection>
+
+            {options.logo && (
+              <CollapsibleSection title="Logo" defaultOpen={false}>
+                <LogoOptions
+                  options={options}
+                  onOptionChange={onOptionChange}
+                />
+              </CollapsibleSection>
+            )}
 
             <CollapsibleSection title="Font" defaultOpen={false}>
               <FontOptions

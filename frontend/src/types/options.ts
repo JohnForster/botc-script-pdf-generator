@@ -1,4 +1,4 @@
-import { ScriptOptions, TitleStyle } from "botc-character-sheet";
+import { LogoStyle, ScriptOptions, TitleStyle } from "botc-character-sheet";
 
 export type AppearanceLevel =
   | "normal"
@@ -9,7 +9,11 @@ export type OverleafType = "none" | "backingSheet" | "infoSheet";
 export type PaperType = "A4" | "Letter";
 
 // Re-export types from botc-character-sheet for convenience
-export type { PageDimensions, TitleStyle } from "botc-character-sheet";
+export type {
+  PageDimensions,
+  TitleStyle,
+  LogoStyle,
+} from "botc-character-sheet";
 
 const randomBetween = (min: number, max: number) =>
   min + Math.random() * (max - min);
@@ -84,10 +88,17 @@ export const TITLE_FONT_DEFAULTS: Record<
   },
 };
 
+export const DEFAULT_LOGO_STYLE: LogoStyle = {
+  scale: 1,
+  offsetX: 0,
+  offsetY: 0,
+};
+
 export const DEFAULT_OPTIONS: ScriptOptions = {
   color: randomColor(),
   logo: "",
   showLogo: true,
+  logoStyle: DEFAULT_LOGO_STYLE,
   showTitle: true,
   showAuthor: true,
   showJinxes: true,

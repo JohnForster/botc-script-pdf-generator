@@ -48,6 +48,12 @@ export function mergeAndValidateOptions(saved: unknown): {
         | Partial<ScriptOptions["dimensions"]>
         | undefined),
     },
+    logoStyle: {
+      ...DEFAULT_OPTIONS.logoStyle,
+      ...(savedOptions.logoStyle as
+        | Partial<ScriptOptions["logoStyle"]>
+        | undefined),
+    },
     titleStyle: {
       ...DEFAULT_OPTIONS.titleStyle,
       ...(savedOptions.titleStyle as
@@ -67,6 +73,14 @@ export function mergeAndValidateOptions(saved: unknown): {
     DEFAULT_OPTIONS.dimensions,
     ["width", "height", "margin", "bleed"],
     "Saved dimension",
+    issues,
+  );
+
+  options.logoStyle = validateNumericFields(
+    options.logoStyle,
+    DEFAULT_OPTIONS.logoStyle,
+    ["scale", "offsetX", "offsetY"],
+    "Saved logo style",
     issues,
   );
 

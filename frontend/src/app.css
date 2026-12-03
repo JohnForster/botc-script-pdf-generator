@@ -675,6 +675,14 @@ select.form-control-input:focus {
   transform: translateY(0);
 }
 
+.update-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  background: var(--button-bg);
+  box-shadow: 0 2px 4px var(--shadow-light);
+}
+
 .script-editor-textarea {
   width: 100%;
   padding: 12px;

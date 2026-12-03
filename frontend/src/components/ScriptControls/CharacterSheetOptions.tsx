@@ -50,12 +50,6 @@ export function CharacterSheetOptions({
       />
 
       <Toggle
-        label="Show Logo"
-        checked={options.showLogo}
-        onChange={(value) => onOptionChange("showLogo", value)}
-      />
-
-      <Toggle
         label="Show Title"
         checked={options.showTitle}
         onChange={(value) => onOptionChange("showTitle", value)}

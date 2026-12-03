@@ -6,7 +6,7 @@ import {
   createOverlayBackground,
 } from "../utils/colours";
 import "./CharacterSheet.css";
-import { GroupedCharacters, Jinx, ScriptOptions } from "../types";
+import { GroupedCharacters, Jinx, LogoStyle, ScriptOptions } from "../types";
 import { FabledOrLoric } from "../utils/fabledOrLoric";
 import { JinxesAndSpecial } from "../components/JinxesAndSpecial";
 import { CharacterSection } from "./CharacterSection";
@@ -35,6 +35,7 @@ export function CharacterSheet({
     color,
     logo,
     showLogo,
+    logoStyle,
     showTitle,
     showSwirls,
     includeMargins,
@@ -72,6 +73,9 @@ export function CharacterSheet({
     },
   ].filter((section) => section.chars.length > 0);
 
+  // Older saved options / share links predate logoStyle.
+  const logoVars = { ...DEFAULT_LOGO_STYLE, ...logoStyle };
+
   const colors = normalizeColors(color);
   const gradient = createGradient(colors, 20);
 
@@ -97,6 +101,12 @@ export function CharacterSheet({
             "--title-margin-top": `${options.titleStyle.marginTop}mm`,
             "--title-margin-bottom": `${options.titleStyle.marginBottom}mm`,
             "--icon-scale": (iconScale / 1.7).toString(),
+            "--logo-scale": logoVars.scale.toString(),
+            // Offsets are applied as a translate so they never change how much
+            // room the title has — otherwise the title could suddenly unwrap
+            // onto one line and overlap the logo.
+            "--logo-offset-x": `${logoVars.offsetX}mm`,
+            "--logo-offset-y": `${logoVars.offsetY}mm`,
             transform: includeMargins ? "scale(0.952)" : undefined,
           } as CSSProperties
         }
@@ -175,6 +185,12 @@ export function CharacterSheet({
     </PrintablePage>
   );
 }
+
+const DEFAULT_LOGO_STYLE: LogoStyle = {
+  scale: 1,
+  offsetX: 0,
+  offsetY: 0,
+};
 
 function Header({
   showSwirls,
