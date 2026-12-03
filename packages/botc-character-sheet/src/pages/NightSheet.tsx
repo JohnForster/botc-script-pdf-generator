@@ -78,7 +78,9 @@ export const NightSheetEntry = (props: NightSheetEntryProps) => {
   }
 
   const replaceReminders = (str: string) =>
-    str.split(":reminder:").map((u, i) => (i % 2 === 0 ? u : <ReminderIcon />));
+    str
+      .split(":reminder:")
+      .flatMap((u, i) => (i === 0 ? [u] : [<ReminderIcon />, u]));
 
   const renderText = (text: string) => {
     const withBold = text
