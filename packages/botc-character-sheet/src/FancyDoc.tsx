@@ -11,6 +11,7 @@ import {
 import "./FancyDoc.css";
 import { InfoSheet } from "./pages/InfoSheet";
 import { CustomFontFace, CUSTOM_TITLE_FONT } from "./components/CustomFontFace";
+import { getLabels } from "./i18n";
 
 export type FancyDocProps = {
   script: ParsedScript;
@@ -32,6 +33,8 @@ export function FancyDoc({
       }
     : rawOptions;
 
+  const title =
+    script.metadata?.name || getLabels(options.language).defaultTitle;
   const groupedCharacters = groupCharactersByTeam(script.characters);
   const jinxes = options.showJinxes
     ? findJinxes(script.characters, options.useOldJinxes)
@@ -51,7 +54,7 @@ export function FancyDoc({
         .map((_, i) => (
           <div className={i === 0 ? "" : "print-only"}>
             <CharacterSheet
-              title={script.metadata?.name || "Custom Script"}
+              title={title}
               author={options.showAuthor ? script.metadata?.author : undefined}
               characters={groupedCharacters}
               jinxes={jinxes}
@@ -64,7 +67,7 @@ export function FancyDoc({
             {options.overleaf === "backingSheet" && (
               <>
                 <SheetBack
-                  title={script.metadata?.name || "Custom Script"}
+                  title={title}
                   nightOrders={nightOrders}
                   options={options}
                 />
@@ -75,7 +78,7 @@ export function FancyDoc({
             {options.overleaf === "infoSheet" && (
               <>
                 <InfoSheet
-                  title={script.metadata?.name || "Custom Script"}
+                  title={title}
                   firstNightOrder={nightOrders.first}
                   otherNightOrder={nightOrders.other}
                   bootleggerRules={script.metadata?.bootlegger}
@@ -93,7 +96,7 @@ export function FancyDoc({
       {options.showNightSheet && (
         <>
           <NightSheet
-            title={script.metadata?.name || "Custom Script"}
+            title={title}
             firstNightOrder={nightOrders.first}
             otherNightOrder={nightOrders.other}
             options={options}

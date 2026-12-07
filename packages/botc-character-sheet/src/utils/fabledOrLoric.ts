@@ -2,6 +2,7 @@ import { ResolvedCharacter } from "../types";
 import { resolveIconUrl } from "./scriptUtils";
 
 export type FabledOrLoric = {
+  id: string;
   name: string;
   note: string;
   team: "fabled" | "loric";
@@ -22,12 +23,14 @@ export function getFabledOrLoric(
 
   const output = [
     ...loric.map((lo) => ({
+      id: lo.id,
       name: lo.name,
       note: lo.ability,
       team: "loric" as const,
       image: getImage(lo),
     })),
     ...fabled.map((fb) => ({
+      id: fb.id,
       name: fb.name,
       note: fb.ability,
       team: "fabled" as const,

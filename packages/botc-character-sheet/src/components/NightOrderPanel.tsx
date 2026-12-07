@@ -1,10 +1,12 @@
 import { NightOrders } from "../types";
 import { getImageSrc } from "../utils/nightOrder";
 import "./NightOrderPanel.css";
+import { SheetLabels } from "../i18n";
 
 type NightOrderPanelProps = {
   nightOrders: NightOrders;
   iconUrlTemplate?: string;
+  labels: SheetLabels;
 };
 
 export const NightOrderPanel = (props: NightOrderPanelProps) => {
@@ -13,7 +15,7 @@ export const NightOrderPanel = (props: NightOrderPanelProps) => {
   return (
     <div class="night-orders-container">
       <div class="night-order">
-        <p>First Night:</p>
+        <p>{props.labels.firstNight}:</p>
         <div class="icon-row">
           {firstNightOrder.map((item) => (
             <img
@@ -24,7 +26,7 @@ export const NightOrderPanel = (props: NightOrderPanelProps) => {
         </div>
       </div>
       <div class="night-order">
-        <p>Other Nights:</p>
+        <p>{props.labels.otherNights}:</p>
         <div class="icon-row">
           {otherNightOrder.map((item) => (
             <img

@@ -11,6 +11,7 @@ import { PrintOptions } from "./PrintOptions";
 import { ActionButtons } from "./ActionButtons";
 import { ScriptIssues } from "./ScriptIssues";
 import { ScriptEditor } from "../ScriptEditor";
+import { FEEDBACK_FORM_URL } from "../../utils/feedback";
 
 interface ScriptControlsProps {
   hasScript: boolean;
@@ -99,7 +100,7 @@ export function ScriptControls({
           <>
             <p style={{ textAlign: "center", margin: 0 }}>
               If you have any feedback, please let me know{" "}
-              <a href="https://forms.gle/z1yeAW7x91X4Uc4H8">here</a>.
+              <a href={FEEDBACK_FORM_URL}>here</a>.
             </p>
 
             <ActionButtons

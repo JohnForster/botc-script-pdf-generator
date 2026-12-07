@@ -1,34 +1,14 @@
 import { JSX } from "preact/jsx-runtime";
 
-const minorWords = new Set([
-  "the",
-  "of",
-  "in",
-  "a",
-  "an",
-  "and",
-  "or",
-  "but",
-  "for",
-  "to",
-  "at",
-  "by",
-  "on",
-  "with",
-  "from",
-  "into",
-  "upon",
-  "after",
-  "before",
-]);
+/** Minor words come from the language pack (see `i18n/getMinorWords`). */
+export const formatWithMinorWords = (
+  text: string,
+  minorWordList: string[],
+): JSX.Element[] => {
+  const minorWords = new Set(minorWordList);
+  const isWordMinor = (word: string, index: number) =>
+    minorWords.has(word) || (index === 0 && minorWords.has(word.toLowerCase()));
 
-const isWordMinor = (word: string, index: number) => {
-  return (
-    minorWords.has(word) || (index === 0 && minorWords.has(word.toLowerCase()))
-  );
-};
-
-export const formatWithMinorWords = (text: string): JSX.Element[] => {
   return text
     .split(/\s+/)
     .reduce((acc: JSX.Element[], word, wordIndex, words) => {

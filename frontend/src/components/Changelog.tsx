@@ -7,6 +7,13 @@ interface ChangelogEntry {
 
 const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-07",
+    changes: [
+      "Add ability to export / import script library",
+      "Add (beta) support for other languages",
+    ],
+  },
+  {
     date: "2026-12-03",
     changes: [
       "Logos can now be adjusted and styled",

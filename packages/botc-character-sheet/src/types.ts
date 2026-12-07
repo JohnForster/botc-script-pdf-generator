@@ -85,6 +85,8 @@ export interface ScriptOptions {
   titleStyle: TitleStyle;
   dimensions: PageDimensions;
   teensy: boolean;
+  /** Language pack code for printed text (see `i18n/`). */
+  language: string;
 }
 
 export interface ParsedScript {

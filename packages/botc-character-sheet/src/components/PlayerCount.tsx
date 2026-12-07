@@ -1,4 +1,5 @@
 import "./PlayerCount.css";
+import { SheetLabels } from "../i18n";
 
 const PLAYER_COUNTS = {
   "5": [3, 0, 1, 1],
@@ -16,9 +17,13 @@ const PLAYER_COUNTS = {
 
 export type PlayerCountProps = {
   background?: boolean;
+  labels: SheetLabels;
 };
 
-export const PlayerCount = ({ background = true }: PlayerCountProps) => {
+export const PlayerCount = ({
+  background = true,
+  labels,
+}: PlayerCountProps) => {
   return (
     <>
       <div
@@ -27,11 +32,11 @@ export const PlayerCount = ({ background = true }: PlayerCountProps) => {
         }`}
       >
         <div className="count-column titles">
-          <div className="row-title">Players</div>
-          <div className="row-title good-count">Townsfolk</div>
-          <div className="row-title good-count">Outsiders</div>
-          <div className="row-title evil-count">Minions</div>
-          <div className="row-title evil-count">Demons</div>
+          <div className="row-title">{labels.players}</div>
+          <div className="row-title good-count">{labels.townsfolk}</div>
+          <div className="row-title good-count">{labels.outsiders}</div>
+          <div className="row-title evil-count">{labels.minions}</div>
+          <div className="row-title evil-count">{labels.demons}</div>
         </div>
         {Object.entries(PLAYER_COUNTS).map(([playerCount, teamCounts]) => (
           <div className="count-column">

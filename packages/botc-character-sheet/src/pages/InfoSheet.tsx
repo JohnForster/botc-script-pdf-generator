@@ -4,6 +4,7 @@ import { NightOrderEntry, ResolvedCharacter, ScriptOptions } from "../types";
 import { FabledOrLoric } from "../utils/fabledOrLoric";
 import { getImageSrc } from "../utils/nightOrder";
 import "./InfoSheet.css";
+import { getLabels } from "../i18n";
 
 type InfoSheetProps = {
   title: string;
@@ -30,6 +31,7 @@ export const InfoSheet = ({
   options,
 }: InfoSheetProps) => {
   const { displayNightOrder, displayPlayerCounts, iconUrlTemplate } = options;
+  const labels = getLabels(options.language);
   return (
     <>
       <BottomTrimSheet options={options}>
@@ -39,7 +41,7 @@ export const InfoSheet = ({
         <div className="info-sheet-content">
           {displayNightOrder && !!firstNightOrder?.length && (
             <>
-              <h4 className="info-sheet-section-title">First Night</h4>
+              <h4 className="info-sheet-section-title">{labels.firstNight}</h4>
               <div class="info-sheet-section">
                 <div className="icon-row">
                   {firstNightOrder.map((item) => (
@@ -54,7 +56,7 @@ export const InfoSheet = ({
           )}
           {displayNightOrder && !!otherNightOrder?.length && (
             <>
-              <h4 className="info-sheet-section-title">Other Nights</h4>
+              <h4 className="info-sheet-section-title">{labels.otherNights}</h4>
               <div class="info-sheet-section">
                 <div className="icon-row">
                   {otherNightOrder.map((item) => (
@@ -70,7 +72,9 @@ export const InfoSheet = ({
 
           {!!fabledOrLoric?.length && (
             <>
-              <h4 className="info-sheet-section-title">Fabled & Loric</h4>
+              <h4 className="info-sheet-section-title">
+                {labels.fabledAndLoric}
+              </h4>
               <div class="info-sheet-section">
                 {fabledOrLoric?.map((entry) => (
                   <div className="info-fabled-loric-entry">
@@ -78,7 +82,7 @@ export const InfoSheet = ({
                     <div className="info-fabled-loric-text">
                       <p className="info-fabled-loric-name">{entry.name}</p>
                       <p className="info-fabled-loric-note">{entry.note}</p>
-                      {entry.name.toLowerCase() === "bootlegger" &&
+                      {entry.id === "bootlegger" &&
                         bootleggerRules?.map((rule, i) => (
                           <p
                             key={`bootlegger-rule-${i}`}
@@ -96,7 +100,7 @@ export const InfoSheet = ({
 
           {!!jinxes?.length && (
             <>
-              <h4 className="info-sheet-section-title">Jinxes</h4>
+              <h4 className="info-sheet-section-title">{labels.jinxes}</h4>
               <div class="info-sheet-section">
                 {jinxes?.map((jinx) => (
                   <div className="info-jinx-entry">
@@ -125,7 +129,7 @@ export const InfoSheet = ({
           {!!travellers?.length && (
             <>
               <h4 className="info-sheet-section-title">
-                Recommended Travellers
+                {labels.recommendedTravellers}
               </h4>
               <div class="info-sheet-section">
                 {travellers?.map((entry) => (
@@ -148,10 +152,10 @@ export const InfoSheet = ({
           {displayPlayerCounts && (
             <>
               <h4 className="info-sheet-section-title">
-                Base Character Counts
+                {labels.characterCounts}
               </h4>
               <div className="info-sheet-section">
-                <PlayerCount background={false} />
+                <PlayerCount background={false} labels={labels} />
               </div>
             </>
           )}

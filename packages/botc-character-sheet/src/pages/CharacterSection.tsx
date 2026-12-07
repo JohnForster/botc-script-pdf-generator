@@ -4,6 +4,7 @@ import {
   getImageUrl,
   getGenericIconUrl,
 } from "../utils/scriptUtils";
+import { formatLabel } from "../i18n";
 
 interface CharacterSectionProps {
   title: string;
@@ -13,6 +14,8 @@ interface CharacterSectionProps {
   allCharacters: ResolvedCharacter[];
   inlineJinxIcons: "none" | "primary" | "both";
   iconUrlTemplate?: string;
+  /** Tooltip template for inline jinx icons, with a `{character}` slot. */
+  jinxedWithLabel: string;
 }
 // Threshold to switch from evenly spaced to space-between layout
 const BALANCE_POINT = 8;
@@ -24,6 +27,7 @@ export function CharacterSection({
   allCharacters: allChars,
   inlineJinxIcons,
   iconUrlTemplate,
+  jinxedWithLabel,
 }: CharacterSectionProps) {
   const justifyContent =
     characters.length > BALANCE_POINT
@@ -45,6 +49,7 @@ export function CharacterSection({
               character={char}
               color={charNameColor}
               iconUrlTemplate={iconUrlTemplate}
+              jinxedWithLabel={jinxedWithLabel}
               jinxedCharacters={getJinxedCharacters(
                 char,
                 jinxes,
@@ -61,6 +66,7 @@ export function CharacterSection({
               character={char}
               color={charNameColor}
               iconUrlTemplate={iconUrlTemplate}
+              jinxedWithLabel={jinxedWithLabel}
               jinxedCharacters={getJinxedCharacters(
                 char,
                 jinxes,
@@ -79,12 +85,14 @@ interface CharacterCardProps {
   color: string;
   jinxedCharacters: ResolvedCharacter[];
   iconUrlTemplate?: string;
+  jinxedWithLabel: string;
 }
 function CharacterCard({
   character,
   color,
   jinxedCharacters,
   iconUrlTemplate,
+  jinxedWithLabel,
 }: CharacterCardProps) {
   const renderAbility = (ability: string) => {
     // Match square brackets at the end of the ability
@@ -126,7 +134,9 @@ function CharacterCard({
                     src={jinxImageUrl ?? getGenericIconUrl(jinxedChar.team)}
                     alt={jinxedChar.name}
                     className="inline-jinx-icon"
-                    title={`Jinxed with ${jinxedChar.name}`}
+                    title={formatLabel(jinxedWithLabel, {
+                      character: jinxedChar.name,
+                    })}
                   />
                 );
               })}

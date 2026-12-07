@@ -3,6 +3,7 @@ import { getImageSrc } from "../utils/nightOrder";
 import "./NightSheet.css";
 import { teamColours } from "../utils/colours";
 import { BottomTrimSheet } from "../components/BottomTrimSheet";
+import { getLabels, SheetLabels } from "../i18n";
 
 export type NightSheetProps = {
   title: string;
@@ -17,12 +18,13 @@ export const NightSheet = ({
   otherNightOrder,
   options,
 }: NightSheetProps) => {
+  const labels = getLabels(options.language);
   return (
     <>
       {firstNightOrder && (
         <BottomTrimSheet options={options}>
           <div className="night-sheet-heading">
-            <h3 className="night-title">First Night</h3>
+            <h3 className="night-title">{labels.firstNight}</h3>
             <h3 className="script-title">{title}</h3>
           </div>
           <div className="night-sheet-order">
@@ -31,6 +33,7 @@ export const NightSheet = ({
                 entry={reminder}
                 night="first"
                 iconUrlTemplate={options.iconUrlTemplate}
+                labels={labels}
               />
             ))}
           </div>
@@ -39,7 +42,7 @@ export const NightSheet = ({
       {otherNightOrder && (
         <BottomTrimSheet options={options}>
           <div className="night-sheet-heading">
-            <h3 className="night-title">Other Nights</h3>
+            <h3 className="night-title">{labels.otherNights}</h3>
             <h3 className="script-title">{title}</h3>
           </div>
           <div className="night-sheet-order">
@@ -48,6 +51,7 @@ export const NightSheet = ({
                 entry={reminder}
                 night="other"
                 iconUrlTemplate={options.iconUrlTemplate}
+                labels={labels}
               />
             ))}
           </div>
@@ -61,6 +65,7 @@ type NightSheetEntryProps = {
   entry: NightOrderEntry;
   night: "first" | "other";
   iconUrlTemplate?: string;
+  labels: SheetLabels;
 };
 
 const ReminderIcon = () => (
@@ -69,7 +74,11 @@ const ReminderIcon = () => (
 
 export const NightSheetEntry = (props: NightSheetEntryProps) => {
   const src = getImageSrc(props.entry, props.iconUrlTemplate);
-  const { reminderText, name } = getReminderText(props.entry, props.night);
+  const { reminderText, name } = getReminderText(
+    props.entry,
+    props.night,
+    props.labels,
+  );
   const colour =
     typeof props.entry === "string" ? "#222" : teamColours[props.entry.team];
   if (!reminderText) {
@@ -105,14 +114,18 @@ export const NightSheetEntry = (props: NightSheetEntryProps) => {
   );
 };
 
-const getReminderText = (entry: NightOrderEntry, night: "first" | "other") => {
+const getReminderText = (
+  entry: NightOrderEntry,
+  night: "first" | "other",
+  labels: SheetLabels,
+) => {
   if (typeof entry === "object") {
     const reminderText =
       night === "first" ? entry.firstNightReminder : entry.otherNightReminder;
     const name = entry.name;
     return { reminderText, name };
   } else {
-    const reminder = NON_CHARACTER_REMINDERS[entry];
+    const reminder = getMarkerReminders(labels)[entry];
     const reminderText =
       night === "first" ? reminder.first : (reminder.other ?? "");
     const name = reminder.name;
@@ -120,28 +133,19 @@ const getReminderText = (entry: NightOrderEntry, night: "first" | "other") => {
   }
 };
 
-const NON_CHARACTER_REMINDERS: Record<
-  NightMarker,
-  { first: string; name: string; other?: string }
-> = {
+const getMarkerReminders = (
+  labels: SheetLabels,
+): Record<NightMarker, { first: string; name: string; other?: string }> => ({
   dusk: {
-    first: "Start the Night Phase.",
-    name: "Dusk",
-    other: "Start the Night Phase.",
+    name: labels.duskName,
+    first: labels.duskFirst,
+    other: labels.duskOther,
   },
   dawn: {
-    first: "Wait for a few seconds. End the Night Phase.",
-    name: "Dawn",
-    other: "Wait for a few seconds. End the Night Phase.",
+    name: labels.dawnName,
+    first: labels.dawnFirst,
+    other: labels.dawnOther,
   },
-  demoninfo: {
-    first:
-      "If there are 7 or more players, wake the Demon: Show the *THESE ARE YOUR MINIONS* token. Point to all Minions. Show the *THESE CHARACTERS ARE NOT IN PLAY* token. Show 3 not-in-play good character tokens.",
-    name: "Demon Info",
-  },
-  minioninfo: {
-    first:
-      "If there are 7 or more players, wake all Minions: Show the *THIS IS THE DEMON* token. Point to the Demon. Show the *THESE ARE YOUR MINIONS* token. Point to the other Minions.",
-    name: "Minion Info",
-  },
-};
+  demoninfo: { name: labels.demonInfoName, first: labels.demonInfoFirst },
+  minioninfo: { name: labels.minionInfoName, first: labels.minionInfoFirst },
+});

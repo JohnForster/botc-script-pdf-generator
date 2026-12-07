@@ -12,6 +12,7 @@ import { SheetBack } from "./pages/SheetBack";
 import "./TeensyDoc.css";
 import { NightSheet } from "./pages/NightSheet";
 import { CustomFontFace, CUSTOM_TITLE_FONT } from "./components/CustomFontFace";
+import { getLabels } from "./i18n";
 
 type TeensyDocProps = {
   script: ParsedScript;
@@ -36,6 +37,8 @@ export const TeensyDoc = ({
   const numberOfSheets =
     options.numberOfCharacterSheets + (options.numberOfCharacterSheets % 2); // Round up to even number
 
+  const title =
+    script.metadata?.name || getLabels(options.language).defaultTitle;
   const groupedCharacters = groupCharactersByTeam(script.characters);
 
   const jinxes = options.showJinxes
@@ -60,7 +63,7 @@ export const TeensyDoc = ({
             >
               <div className="teensy-sheet-pair">
                 <CharacterSheet
-                  title={script.metadata?.name || "Custom Script"}
+                  title={title}
                   author={
                     options.showAuthor ? script.metadata?.author : undefined
                   }
@@ -72,7 +75,7 @@ export const TeensyDoc = ({
                 />
                 {i + 1 !== options.numberOfCharacterSheets && (
                   <CharacterSheet
-                    title={script.metadata?.name || "Custom Script"}
+                    title={title}
                     author={
                       options.showAuthor ? script.metadata?.author : undefined
                     }
@@ -90,7 +93,7 @@ export const TeensyDoc = ({
                   i + 1 === options.numberOfCharacterSheets &&
                   options.showNightSheet && (
                     <NightSheet
-                      title={script.metadata?.name || "Custom Script"}
+                      title={title}
                       firstNightOrder={nightOrders.first}
                       otherNightOrder={undefined}
                       options={options}
@@ -107,20 +110,20 @@ export const TeensyDoc = ({
                     {i + 1 === options.numberOfCharacterSheets &&
                       options.showNightSheet && (
                         <NightSheet
-                          title={script.metadata?.name || "Custom Script"}
+                          title={title}
                           firstNightOrder={undefined}
                           otherNightOrder={nightOrders.other}
                           options={options}
                         />
                       )}
                     <SheetBack
-                      title={script.metadata?.name || "Custom Script"}
+                      title={title}
                       nightOrders={nightOrders}
                       options={options}
                     />
                     {i + 1 !== options.numberOfCharacterSheets && (
                       <SheetBack
-                        title={script.metadata?.name || "Custom Script"}
+                        title={title}
                         nightOrders={nightOrders}
                         options={options}
                       />
@@ -136,14 +139,14 @@ export const TeensyDoc = ({
                     {i + 1 === options.numberOfCharacterSheets &&
                       options.showNightSheet && (
                         <NightSheet
-                          title={script.metadata?.name || "Custom Script"}
+                          title={title}
                           firstNightOrder={undefined}
                           otherNightOrder={nightOrders.other}
                           options={options}
                         />
                       )}
                     <InfoSheet
-                      title={script.metadata?.name || "Custom Script"}
+                      title={title}
                       firstNightOrder={nightOrders.first}
                       otherNightOrder={nightOrders.other}
                       bootleggerRules={script.metadata?.bootlegger}
@@ -154,7 +157,7 @@ export const TeensyDoc = ({
                     />
                     {i + 1 !== options.numberOfCharacterSheets && (
                       <InfoSheet
-                        title={script.metadata?.name || "Custom Script"}
+                        title={title}
                         firstNightOrder={nightOrders.first}
                         otherNightOrder={nightOrders.other}
                         bootleggerRules={script.metadata?.bootlegger}
@@ -178,7 +181,7 @@ export const TeensyDoc = ({
             className={`teensy-night-sheet ${options.overleaf === "none" ? "teensy-sheet-pair" : ""}`}
           >
             <NightSheet
-              title={script.metadata?.name || "Custom Script"}
+              title={title}
               firstNightOrder={nightOrders.first}
               otherNightOrder={nightOrders.other}
               options={options}

@@ -1,4 +1,4 @@
-import type { ScriptOptions } from "botc-character-sheet";
+import { isSupportedLanguage, type ScriptOptions } from "botc-character-sheet";
 import type { ValidationIssue } from "../types/validation";
 import { DEFAULT_OPTIONS } from "../types/options";
 import { validateColorField } from "./colorValidation";
@@ -123,6 +123,14 @@ export function mergeAndValidateOptions(saved: unknown): {
       message: "'Icon scale' was invalid — reset to default.",
     });
     options.iconScale = DEFAULT_OPTIONS.iconScale;
+  }
+
+  if (!isSupportedLanguage(options.language)) {
+    issues.push({
+      severity: "substituted",
+      message: `Language '${String(options.language)}' isn't supported — using English.`,
+    });
+    options.language = DEFAULT_OPTIONS.language;
   }
 
   return { options, issues };

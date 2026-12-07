@@ -1,6 +1,7 @@
 import { ScriptOptions } from "botc-character-sheet";
 import { Toggle } from "../ui";
 import { ColorPicker } from "./ColorPicker";
+import { LanguageSelect } from "./LanguageSelect";
 import { DEFAULT_OPTIONS } from "../../types/options";
 
 interface AppearanceOptionsProps {
@@ -103,6 +104,7 @@ export function AppearanceOptions({
         checked={options.teensy}
         onChange={(value) => onOptionChange("teensy", value)}
       />
+      <LanguageSelect options={options} onOptionChange={onOptionChange} />
     </>
   );
 }

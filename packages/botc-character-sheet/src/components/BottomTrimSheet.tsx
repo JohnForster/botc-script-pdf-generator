@@ -7,6 +7,7 @@ import {
 import "./BottomTrimSheet.css";
 import { PrintablePage } from "./PrintablePage";
 import { ScriptOptions } from "../types";
+import { getLabels } from "../i18n";
 
 export type BottomTrimSheetProps = {
   options: ScriptOptions;
@@ -21,6 +22,7 @@ export const BottomTrimSheet = ({
   const colors = normalizeColors(color);
   const gradient = createGradient(colors, 20);
   const overlayBackground = createOverlayBackground(color, 180);
+  const labels = getLabels(options.language);
 
   return (
     <PrintablePage dimensions={dimensions}>
@@ -52,7 +54,7 @@ export const BottomTrimSheet = ({
           />
           <div className="info-author-credit">
             <p>© Steven Medway bloodontheclocktower.com</p>
-            <p>Script template by John Forster ravenswoodstudio.xyz</p>
+            <p>{labels.scriptTemplateBy} John Forster ravenswoodstudio.xyz</p>
           </div>
           <div className="info-footer-background"></div>
           <div

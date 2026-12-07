@@ -11,6 +11,7 @@ import { FabledOrLoric } from "../utils/fabledOrLoric";
 import { JinxesAndSpecial } from "../components/JinxesAndSpecial";
 import { CharacterSection } from "./CharacterSection";
 import { PrintablePage } from "../components/PrintablePage";
+import { formatLabel, getLabels, SheetLabels } from "../i18n";
 
 interface CharacterSheetProps {
   title: string;
@@ -46,28 +47,29 @@ export function CharacterSheet({
     iconUrlTemplate,
     dimensions,
   } = options;
+  const labels = getLabels(options.language);
   const sections = [
     {
       key: "townsfolk",
-      title: "Townsfolk",
+      title: labels.townsfolk,
       chars: characters.townsfolk,
       color: teamColours["townsfolk"],
     },
     {
       key: "outsider",
-      title: "Outsiders",
+      title: labels.outsiders,
       chars: characters.outsider,
       color: teamColours["outsider"],
     },
     {
       key: "minion",
-      title: "Minions",
+      title: labels.minions,
       chars: characters.minion,
       color: teamColours["minion"],
     },
     {
       key: "demon",
-      title: "Demons",
+      title: labels.demons,
       chars: characters.demon,
       color: teamColours["demon"],
     },
@@ -124,6 +126,7 @@ export function CharacterSheet({
             author={author}
             logo={showLogo ? logo : undefined}
             solidHeader={solidTitle}
+            labels={labels}
           />
 
           <div className="characters-grid">
@@ -143,6 +146,7 @@ export function CharacterSheet({
                   ]}
                   inlineJinxIcons={inlineJinxIcons}
                   iconUrlTemplate={iconUrlTemplate}
+                  jinxedWithLabel={labels.jinxedWith}
                 />
                 {i < sections.length - 1 && (
                   <img src="/images/divider.png" className="section-divider" />
@@ -169,7 +173,8 @@ export function CharacterSheet({
           </div>
 
           <div className="sheet-footer">
-            <span className="asterisk">*</span>Not the first night
+            <span className="asterisk">*</span>
+            {labels.notFirstNight}
           </div>
           <img
             className="ccc-logo"
@@ -178,7 +183,7 @@ export function CharacterSheet({
           />
           <div className="author-credit">
             <p>© Steven Medway bloodontheclocktower.com</p>
-            <p>Script template by John Forster ravenswoodstudio.xyz</p>
+            <p>{labels.scriptTemplateBy} John Forster ravenswoodstudio.xyz</p>
           </div>
         </div>
       </div>{" "}
@@ -199,6 +204,7 @@ function Header({
   author,
   logo,
   solidHeader = false,
+  labels,
 }: {
   showSwirls: boolean;
   showTitle: boolean;
@@ -206,6 +212,7 @@ function Header({
   author?: string;
   logo?: string;
   solidHeader?: boolean;
+  labels: SheetLabels;
 }) {
   // If showTitle is false and there's no logo and no swirls, hide header entirely
   if (!showTitle && !logo && !showSwirls) {
@@ -239,7 +246,11 @@ function Header({
           ></img>
         )}
       </h1>
-      {author && <h2 className="sheet-author">by {author}</h2>}
+      {author && (
+        <h2 className="sheet-author">
+          {formatLabel(labels.byAuthor, { author })}
+        </h2>
+      )}
     </>
   );
 }

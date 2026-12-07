@@ -184,7 +184,7 @@ function FabledLoricItem({
   item: FabledOrLoric;
   bootleggerRules: string[];
 }) {
-  const isBootlegger = item.name.toLowerCase() === "bootlegger";
+  const isBootlegger = item.id === "bootlegger";
   return (
     <div className="jinx-item loric">
       <div className="loric-spacer"></div>

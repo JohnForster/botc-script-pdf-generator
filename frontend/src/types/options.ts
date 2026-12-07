@@ -1,4 +1,9 @@
-import { LogoStyle, ScriptOptions, TitleStyle } from "botc-character-sheet";
+import {
+  DEFAULT_LANGUAGE,
+  LogoStyle,
+  ScriptOptions,
+  TitleStyle,
+} from "botc-character-sheet";
 
 export type AppearanceLevel =
   | "normal"
@@ -129,4 +134,5 @@ export const DEFAULT_OPTIONS: ScriptOptions = {
   },
   dimensions: { width: 210, height: 297, margin: 0, bleed: 0 },
   teensy: false,
+  language: DEFAULT_LANGUAGE,
 };

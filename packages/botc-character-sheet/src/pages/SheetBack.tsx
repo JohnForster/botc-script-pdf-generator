@@ -5,6 +5,7 @@ import { NightOrderPanel } from "../components/NightOrderPanel";
 import { PlayerCount } from "../components/PlayerCount";
 import { createOverlayBackground } from "../utils/colours";
 import { PrintablePage } from "../components/PrintablePage";
+import { getLabels, getMinorWords } from "../i18n";
 
 type SheetBackProps = {
   title: string;
@@ -25,11 +26,13 @@ export const SheetBack = ({
     displayPlayerCounts,
     dimensions,
   } = options;
+  const labels = getLabels(options.language);
+  const minorWords = getMinorWords(options.language);
   const renderTitle = () => {
     const parts = title.split("&");
     return parts.map((part, partIndex) => (
       <>
-        {formatMinorWords ? formatWithMinorWords(part) : part}
+        {formatMinorWords ? formatWithMinorWords(part, minorWords) : part}
         {partIndex < parts.length - 1 && <span className="ampersand">&</span>}
       </>
     ));
@@ -64,12 +67,13 @@ export const SheetBack = ({
         ></div>
 
         <div className="back-info-container">
-          {displayPlayerCounts && <PlayerCount />}
+          {displayPlayerCounts && <PlayerCount labels={labels} />}
 
           {displayNightOrder && (
             <NightOrderPanel
               nightOrders={nightOrders}
               iconUrlTemplate={options.iconUrlTemplate}
+              labels={labels}
             />
           )}
         </div>
