@@ -91,6 +91,8 @@ export function ScriptControls({
           onPasteButtonClick={onPasteButtonClick}
           onLoadExample={onLoadExample}
           onLoadExampleTeensyville={onLoadExampleTeensyville}
+          savedScriptsCount={savedScriptsCount}
+          onShowLibrary={onShowLibrary}
         />
 
         {hasScript && (

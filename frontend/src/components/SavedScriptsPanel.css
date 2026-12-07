@@ -185,3 +185,223 @@
   background: var(--text-tertiary);
   color: var(--card-bg);
 }
+
+/* Import / export */
+
+.saved-scripts-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.saved-scripts-header-button {
+  padding: 4px 10px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.saved-scripts-header-button:hover:not(:disabled) {
+  border-color: var(--button-bg);
+  background: var(--border-color);
+}
+
+.saved-scripts-header-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.saved-scripts-empty {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.library-modal.modal-content {
+  width: min(560px, 92vw);
+  min-width: 0;
+  padding: 28px;
+  align-items: stretch;
+  text-align: left;
+  gap: 14px;
+}
+
+.library-modal-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.library-modal-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.library-modal-filename {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.library-modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.library-modal-buttons .modal-button {
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.library-modal-buttons .modal-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+.library-modal-button-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.library-modal-button-danger:hover:not(:disabled) {
+  background: #c82333;
+}
+
+/* Script checklist */
+
+.script-checklist {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.script-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.script-checklist-all {
+  border-bottom: 1px solid var(--border-color);
+  background: var(--border-color);
+  font-weight: 600;
+}
+
+.script-checklist-count {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.script-checklist-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.script-checklist-items li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.script-checklist-items label:hover {
+  background: var(--border-color);
+}
+
+.script-checklist-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.script-checklist-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--border-color);
+  color: var(--text-secondary);
+}
+
+.script-checklist-tag.new {
+  background: rgba(40, 167, 69, 0.15);
+  color: #28a745;
+}
+
+.script-checklist-tag.changed {
+  background: rgba(245, 158, 11, 0.18);
+  color: #d97706;
+}
+
+/* Import options */
+
+.library-import-issues {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.library-import-issues summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.library-import-issues ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.library-import-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.library-import-options legend {
+  padding: 0 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.library-import-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.library-import-warning {
+  margin: 0;
+  font-size: 14px;
+  color: #dc3545;
+  font-weight: 600;
+}

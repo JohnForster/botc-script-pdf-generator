@@ -112,5 +112,18 @@ export function mergeAndValidateOptions(saved: unknown): {
     options.numberOfCharacterSheets = sanitizedSheets;
   }
 
+  // JSON5 accepts Infinity/NaN, so check top-level numbers too
+  if (
+    typeof options.iconScale !== "number" ||
+    !Number.isFinite(options.iconScale) ||
+    options.iconScale <= 0
+  ) {
+    issues.push({
+      severity: "substituted",
+      message: "'Icon scale' was invalid — reset to default.",
+    });
+    options.iconScale = DEFAULT_OPTIONS.iconScale;
+  }
+
   return { options, issues };
 }

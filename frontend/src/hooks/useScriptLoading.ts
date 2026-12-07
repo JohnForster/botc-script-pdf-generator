@@ -3,6 +3,7 @@ import type { Script } from "botc-script-checker";
 import type { ParsedScript, ScriptOptions } from "botc-character-sheet";
 import { loadScript as loadSharedScript } from "../utils/scriptStorage";
 import JSON5 from "json5";
+import { isLibraryFileJson } from "../utils/libraryFile";
 
 export function useScriptLoading(
   loadScript: (json: Script) => ParsedScript,
@@ -147,6 +148,12 @@ export function useScriptLoading(
     reader.onload = (e) => {
       try {
         const json = JSON5.parse(e.target?.result as string);
+        if (isLibraryFileJson(json)) {
+          setError(
+            "This is a .botcscripts library file. Open the Library and use Import to load it.",
+          );
+          return;
+        }
         const parsed = loadScript(json);
         onLoad?.(json, parsed);
       } catch (err) {

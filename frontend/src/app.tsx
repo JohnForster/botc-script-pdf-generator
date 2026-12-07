@@ -14,7 +14,18 @@ import { useImageGeneration } from "./hooks/useImageGeneration";
 import { useOverflowDetection } from "./hooks/useOverflowDetection";
 import { useMobileControls } from "./hooks/useMobileControls";
 import { useShare } from "./hooks/useShare";
-import { useSavedScripts } from "./hooks/useSavedScripts";
+import { useSavedScripts, type SavedScript } from "./hooks/useSavedScripts";
+import {
+  loadSavedFonts,
+  writeSavedFonts,
+  type SavedFont,
+} from "./hooks/useSavedFonts";
+import {
+  applyImport,
+  mergeFonts,
+  type ConflictChoice,
+  type ImportMode,
+} from "./utils/libraryFile";
 import { ScriptControls } from "./components/ScriptControls";
 import { PdfModal } from "./components/PdfModal";
 import { ImageModal } from "./components/ImageModal";
@@ -89,6 +100,7 @@ function EditMode() {
     deleteScript,
     loadSavedScript,
     unloadActiveScript,
+    replaceLibrary,
     activeScriptId,
   } = useSavedScripts();
 
@@ -358,6 +370,46 @@ function EditMode() {
     loadSavedScript(saved.id);
   };
 
+  const handleImportLibrary = (
+    entries: SavedScript[],
+    fonts: SavedFont[],
+    mode: ImportMode,
+    conflictChoice: ConflictChoice,
+  ) => {
+    const { library: nextLibrary, summary } = applyImport(
+      savedScripts,
+      entries,
+      mode,
+      conflictChoice,
+    );
+    const previousFonts = loadSavedFonts();
+    const { fonts: nextFonts, added: fontsAdded } = mergeFonts(
+      previousFonts,
+      fonts,
+    );
+
+    // Both writes throw if storage is full; undo the fonts if the library
+    // can't be saved so nothing is half-imported
+    if (fontsAdded > 0) writeSavedFonts(nextFonts);
+    try {
+      replaceLibrary(nextLibrary);
+    } catch (err) {
+      if (fontsAdded > 0) writeSavedFonts(previousFonts);
+      throw err;
+    }
+
+    // Keep the editor in step with the script that is open, so auto-save
+    // doesn't overwrite what was just imported
+    if (activeScriptId) {
+      const before = savedScripts.find((s) => s.id === activeScriptId);
+      const after = nextLibrary.find((s) => s.id === activeScriptId);
+      if (!after) unloadActiveScript();
+      else if (after !== before) handleLoadSavedScript(after);
+    }
+
+    return { summary, fontsAdded };
+  };
+
   const handleEditSavedScript = (saved: (typeof savedScripts)[number]) => {
     // Already previewing it from the library, so just switch view
     if (saved.id !== activeScriptId) handleLoadSavedScript(saved);
@@ -395,6 +447,7 @@ function EditMode() {
               onLoad={handleLoadSavedScript}
               onEdit={handleEditSavedScript}
               onDelete={deleteScript}
+              onImport={handleImportLibrary}
               onClose={() => setShowLibrary(false)}
             />
           ) : (

@@ -84,6 +84,16 @@ export function useSavedScripts() {
     if (activeIdRef.current === id) unloadActiveScript();
   };
 
+  /**
+   * Replaces the whole library (used by import). Writes to localStorage
+   * synchronously first, so a full storage quota throws here and leaves the
+   * library untouched instead of saving part of the import.
+   */
+  const replaceLibrary = useCallback((next: SavedScript[]) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setSavedScripts(next);
+  }, []);
+
   const loadSavedScript = useCallback((id: string) => {
     activeIdRef.current = id;
     setActiveScriptId(id);
@@ -96,6 +106,7 @@ export function useSavedScripts() {
     deleteScript,
     loadSavedScript,
     unloadActiveScript,
+    replaceLibrary,
     activeScriptId,
   };
 }

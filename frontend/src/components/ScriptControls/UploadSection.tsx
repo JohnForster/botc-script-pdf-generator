@@ -4,6 +4,8 @@ interface UploadSectionProps {
   onPasteButtonClick: () => void;
   onLoadExample: () => void;
   onLoadExampleTeensyville: () => void;
+  savedScriptsCount: number;
+  onShowLibrary: () => void;
 }
 
 export function UploadSection({
@@ -12,6 +14,8 @@ export function UploadSection({
   onPasteButtonClick,
   onLoadExample,
   onLoadExampleTeensyville,
+  savedScriptsCount,
+  onShowLibrary,
 }: UploadSectionProps) {
   const isMac = navigator.userAgent.includes("Mac");
   return (
@@ -47,6 +51,11 @@ export function UploadSection({
           </button>
           <button onClick={onLoadExampleTeensyville} className="example-button">
             Load Example Teensyville
+          </button>
+          <button onClick={onShowLibrary} className="example-button">
+            {savedScriptsCount > 0
+              ? `Open Library (${savedScriptsCount})`
+              : "Open Library / Import"}
           </button>
         </div>
       )}

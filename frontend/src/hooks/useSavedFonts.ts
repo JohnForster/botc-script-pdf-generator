@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "preact/hooks";
+import JSON5 from "json5";
 
 export interface SavedFont {
   name: string;
@@ -6,11 +7,14 @@ export interface SavedFont {
 }
 
 const STORAGE_KEY = "savedFonts";
+// Fired when fonts are written outside the hook (library import), so mounted
+// font pickers pick up the change
+const CHANGE_EVENT = "savedfontschange";
 
-function loadFromStorage(): SavedFont[] {
+export function loadSavedFonts(): SavedFont[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    const parsed = stored ? JSON.parse(stored) : [];
+    const parsed = stored ? JSON5.parse(stored) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -34,12 +38,24 @@ export function fontNameFromUrl(url: string): string {
   return url;
 }
 
+/** Overwrites the saved fonts list. Throws if localStorage is full. */
+export function writeSavedFonts(fonts: SavedFont[]): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(fonts));
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function useSavedFonts() {
-  const [savedFonts, setSavedFonts] = useState<SavedFont[]>(loadFromStorage);
+  const [savedFonts, setSavedFonts] = useState<SavedFont[]>(loadSavedFonts);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savedFonts));
   }, [savedFonts]);
+
+  useEffect(() => {
+    const reload = () => setSavedFonts(loadSavedFonts());
+    window.addEventListener(CHANGE_EVENT, reload);
+    return () => window.removeEventListener(CHANGE_EVENT, reload);
+  }, []);
 
   const saveFont = useCallback((url: string) => {
     const trimmed = url.trim();

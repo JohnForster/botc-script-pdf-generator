@@ -1,6 +1,37 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { SavedScript } from "../hooks/useSavedScripts";
+import { loadSavedFonts, type SavedFont } from "../hooks/useSavedFonts";
+import { downloadBlob } from "../utils/downloadFile";
+import {
+  BOTCSCRIPTS_EXTENSION,
+  exportLibrary,
+  fontsForSelection,
+  LibraryFileError,
+  MAX_FILE_BYTES,
+  parseLibraryFile,
+  type ConflictChoice,
+  type ImportMode,
+  type ImportSummary,
+  type ParsedLibraryFile,
+} from "../utils/libraryFile";
+import {
+  LibraryImportError,
+  LibraryImportModal,
+  LibraryImportResult,
+} from "./LibraryImport";
+import { LibraryExportModal } from "./LibraryExport";
 import "./SavedScriptsPanel.css";
+
+type ImportState =
+  | { step: "idle" }
+  | { step: "error"; message: string }
+  | { step: "review"; fileName: string; parsed: ParsedLibraryFile }
+  | {
+      step: "done";
+      summary: ImportSummary;
+      fontsAdded: number;
+      parsed: ParsedLibraryFile;
+    };
 
 interface SavedScriptsPanelProps {
   savedScripts: SavedScript[];
@@ -10,6 +41,13 @@ interface SavedScriptsPanelProps {
   /** Load the script and switch back to the editing controls */
   onEdit: (saved: SavedScript) => void;
   onDelete: (id: string) => void;
+  /** Applies an import to the library. Throws if it can't be saved. */
+  onImport: (
+    entries: SavedScript[],
+    fonts: SavedFont[],
+    mode: ImportMode,
+    conflictChoice: ConflictChoice,
+  ) => { summary: ImportSummary; fontsAdded: number };
   onClose: () => void;
 }
 
@@ -41,34 +79,167 @@ export function SavedScriptsPanel({
   onLoad,
   onEdit,
   onDelete,
+  onImport,
   onClose,
 }: SavedScriptsPanelProps) {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [importState, setImportState] = useState<ImportState>({
+    step: "idle",
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [showExport, setShowExport] = useState(false);
+
+  const handleExport = (chosen: SavedScript[]) => {
+    const fonts = fontsForSelection(chosen, savedScripts, loadSavedFonts());
+    const { blob, filename } = exportLibrary(chosen, fonts);
+    downloadBlob(blob, filename);
+    setShowExport(false);
+  };
+
+  const handleFileChosen = async (event: Event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    // Reset so choosing the same file again still fires a change event
+    input.value = "";
+    if (!file) return;
+
+    if (file.size > MAX_FILE_BYTES) {
+      setImportState({
+        step: "error",
+        message: "This file is too large to import (the limit is 20 MB).",
+      });
+      return;
+    }
+    try {
+      const parsed = parseLibraryFile(await file.text());
+      setImportState({ step: "review", fileName: file.name, parsed });
+    } catch (err) {
+      setImportState({
+        step: "error",
+        message:
+          err instanceof LibraryFileError
+            ? err.message
+            : "This file couldn't be read.",
+      });
+    }
+  };
+
+  const handleConfirmImport = (
+    parsed: ParsedLibraryFile,
+    entries: SavedScript[],
+    mode: ImportMode,
+    conflictChoice: ConflictChoice,
+  ) => {
+    try {
+      const fonts = fontsForSelection(entries, parsed.entries, parsed.fonts);
+      const result = onImport(entries, fonts, mode, conflictChoice);
+      setImportState({ step: "done", ...result, parsed });
+    } catch (err) {
+      console.error("Library import failed:", err);
+      setImportState({
+        step: "error",
+        message:
+          "There isn't enough browser storage to import this file. Your library hasn't been changed.",
+      });
+    }
+  };
+
+  const resetImport = () => setImportState({ step: "idle" });
 
   return (
     <div className="saved-scripts-panel">
       <div className="saved-scripts-header">
         <h2 className="saved-scripts-title">Library</h2>
-        <button
-          className="saved-scripts-close"
-          onClick={onClose}
-          aria-label="Back to controls"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <div className="saved-scripts-header-actions">
+          <button
+            className="saved-scripts-header-button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={importState.step === "review"}
+            title="Import a .botcscripts library file"
           >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+            Import
+          </button>
+          <button
+            className="saved-scripts-header-button"
+            onClick={() => setShowExport(true)}
+            disabled={savedScripts.length === 0}
+            title="Export your library as a .botcscripts file"
+          >
+            Export
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={`${BOTCSCRIPTS_EXTENSION},.json,.json5`}
+            onChange={handleFileChosen}
+            className="file-input"
+          />
+          <button
+            className="saved-scripts-close"
+            onClick={onClose}
+            aria-label="Back to controls"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
+
+      {showExport && (
+        <LibraryExportModal
+          library={savedScripts}
+          onExport={handleExport}
+          onClose={() => setShowExport(false)}
+        />
+      )}
+
+      {importState.step === "error" && (
+        <LibraryImportError
+          message={importState.message}
+          onClose={resetImport}
+        />
+      )}
+
+      {importState.step === "review" && (
+        <LibraryImportModal
+          fileName={importState.fileName}
+          parsed={importState.parsed}
+          library={savedScripts}
+          onConfirm={(entries, mode, choice) =>
+            handleConfirmImport(importState.parsed, entries, mode, choice)
+          }
+          onCancel={resetImport}
+        />
+      )}
+
+      {importState.step === "done" && (
+        <LibraryImportResult
+          summary={importState.summary}
+          fontsAdded={importState.fontsAdded}
+          parsed={importState.parsed}
+          onDone={resetImport}
+        />
+      )}
+
+      {savedScripts.length === 0 && (
+        <p className="saved-scripts-empty">
+          Your library is empty. Save a script, or import a{" "}
+          {BOTCSCRIPTS_EXTENSION} file.
+        </p>
+      )}
+
       <ul className="saved-scripts-list">
         {savedScripts.map((saved) => {
           const colourValue = colourCssVar(getScriptColour(saved));

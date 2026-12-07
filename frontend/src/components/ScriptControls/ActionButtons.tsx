@@ -67,12 +67,10 @@ export function ActionButtons({
       )}
 
       <div className="save-share-buttons">
-        {savedScriptsCount > 0 && (
-          <button onClick={onShowLibrary} className="library-button">
-            <LibraryIcon />
-            Library ({savedScriptsCount})
-          </button>
-        )}
+        <button onClick={onShowLibrary} className="library-button">
+          <LibraryIcon />
+          Library ({savedScriptsCount})
+        </button>
         <button onClick={onSaveToLibrary} className="save-button">
           <SaveIcon />
           Save
