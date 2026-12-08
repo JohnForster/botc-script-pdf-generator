@@ -3,6 +3,7 @@ import { PlayerCount } from "../components/PlayerCount";
 import { NightOrderEntry, ResolvedCharacter, ScriptOptions } from "../types";
 import { FabledOrLoric } from "../utils/fabledOrLoric";
 import { getImageSrc } from "../utils/nightOrder";
+import { formatBootleggerRule } from "../utils/scriptUtils";
 import "./InfoSheet.css";
 import { getLabels } from "../i18n";
 
@@ -88,7 +89,7 @@ export const InfoSheet = ({
                             key={`bootlegger-rule-${i}`}
                             className="info-fabled-loric-note"
                           >
-                            {rule}
+                            {formatBootleggerRule(rule)}
                           </p>
                         ))}
                     </div>

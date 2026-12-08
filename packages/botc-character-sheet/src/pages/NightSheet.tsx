@@ -10,7 +10,11 @@ import { teamColours } from "../utils/colours";
 import { BottomTrimSheet } from "../components/BottomTrimSheet";
 import { JinxItem } from "../components/JinxesAndSpecial";
 import { CharacterCard } from "./CharacterSection";
-import { findJinxes, groupCharactersByTeam } from "../utils/scriptUtils";
+import {
+  findJinxes,
+  formatBootleggerRule,
+  groupCharactersByTeam,
+} from "../utils/scriptUtils";
 import { getLabels, SheetLabels } from "../i18n";
 
 export type NightSheetProps = {
@@ -180,7 +184,9 @@ const NightSheetSideColumn = ({
               iconUrlTemplate={iconUrlTemplate}
               jinxedWithLabel={labels.jinxedWith}
               extraAbilities={
-                char.id === "bootlegger" ? bootleggerRules : undefined
+                char.id === "bootlegger"
+                  ? bootleggerRules.map(formatBootleggerRule)
+                  : undefined
               }
             />
           ))}

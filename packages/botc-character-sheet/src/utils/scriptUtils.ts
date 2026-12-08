@@ -178,3 +178,8 @@ export function getJinxedCharacters(
 
   return allCharacters.filter((char) => jinxedCharacterIds.includes(char.id));
 }
+
+/** Bootlegger rules are shown as a bulleted list, each line prefixed with "·". */
+export function formatBootleggerRule(rule: string): string {
+  return `· ${rule.trim()}`;
+}

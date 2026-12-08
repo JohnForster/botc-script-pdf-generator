@@ -1,6 +1,10 @@
 import { Jinx, ResolvedCharacter } from "../types";
 import { FabledOrLoric } from "../utils/fabledOrLoric";
-import { getImageUrl, getGenericIconUrl } from "../utils/scriptUtils";
+import {
+  formatBootleggerRule,
+  getImageUrl,
+  getGenericIconUrl,
+} from "../utils/scriptUtils";
 
 interface JinxesSectionProps {
   jinxes: Jinx[];
@@ -199,7 +203,7 @@ function FabledLoricItem({
         {isBootlegger &&
           bootleggerRules.map((rule, i) => (
             <p key={`bootlegger-rule-${i}`} className="jinx-text loric-text">
-              {rule}
+              {formatBootleggerRule(rule)}
             </p>
           ))}
       </div>
