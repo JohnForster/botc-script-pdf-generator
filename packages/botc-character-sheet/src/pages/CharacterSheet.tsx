@@ -252,7 +252,7 @@ function Header({
 }
 
 function Sidebar({ color }: { color: string | string[] }) {
-  const overlayBackground = createOverlayBackground(color, 180);
+  const overlayBackground = createOverlayBackground(color, 190);
   return (
     <div className="sidebar-container">
       <div className="sidebar-background"></div>

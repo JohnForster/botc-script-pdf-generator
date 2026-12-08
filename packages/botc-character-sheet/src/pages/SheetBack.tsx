@@ -39,7 +39,7 @@ export const SheetBack = ({
     ));
   };
 
-  const overlayBackground = createOverlayBackground(color, 180);
+  const overlayBackground = createOverlayBackground(color, 190);
 
   return (
     <PrintablePage dimensions={dimensions}>

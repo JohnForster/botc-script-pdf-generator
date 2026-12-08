@@ -24,7 +24,7 @@ export const BottomTrimSheet = ({
   const { color, includeMargins, dimensions } = options;
   const colors = normalizeColors(color);
   const gradient = createGradient(colors, 20);
-  const overlayBackground = createOverlayBackground(color, 180);
+  const overlayBackground = createOverlayBackground(color, 181);
   const labels = getLabels(options.language);
 
   return (
