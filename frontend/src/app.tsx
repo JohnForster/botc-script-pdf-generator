@@ -11,7 +11,11 @@ import {
 } from "./hooks/useScriptLoader";
 import { usePdfGeneration } from "./hooks/usePdfGeneration";
 import { useImageGeneration } from "./hooks/useImageGeneration";
-import { useOverflowDetection } from "./hooks/useOverflowDetection";
+import {
+  useOverflowDetection,
+  characterSheetOverflows,
+  nightSheetOverflows,
+} from "./hooks/useOverflowDetection";
 import { useMobileControls } from "./hooks/useMobileControls";
 import { useShare } from "./hooks/useShare";
 import { useSavedScripts, type SavedScript } from "./hooks/useSavedScripts";
@@ -188,11 +192,20 @@ function EditMode() {
     [],
   );
 
-  // Auto-detect overflow and adjust compactness
+  // Auto-detect overflow and adjust compactness of each sheet
   useOverflowDetection({
     options,
     setOptions: setOptionsWithDerived,
     script,
+    appearanceKey: "appearance",
+    isOverflowing: characterSheetOverflows,
+  });
+  useOverflowDetection({
+    options,
+    setOptions,
+    script,
+    appearanceKey: "nightSheetAppearance",
+    isOverflowing: nightSheetOverflows,
   });
 
   // Sync color and logo between options and script metadata when script changes

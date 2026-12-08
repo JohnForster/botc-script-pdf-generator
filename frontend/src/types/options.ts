@@ -1,15 +1,26 @@
 import {
+  AppearanceLevel,
   DEFAULT_LANGUAGE,
   LogoStyle,
   ScriptOptions,
   TitleStyle,
 } from "botc-character-sheet";
 
-export type AppearanceLevel =
-  | "normal"
-  | "compact"
-  | "super-compact"
-  | "mega-compact";
+export type { AppearanceLevel } from "botc-character-sheet";
+export const APPEARANCE_LEVELS: AppearanceLevel[] = [
+  "normal",
+  "compact",
+  "super-compact",
+  "mega-compact",
+];
+
+export const APPEARANCE_LABELS: Record<AppearanceLevel, string> = {
+  normal: "Normal",
+  compact: "Small",
+  "super-compact": "Smaller",
+  "mega-compact": "Smallest",
+};
+
 export type OverleafType = "none" | "backingSheet" | "infoSheet";
 export type PaperType = "A4" | "Letter";
 
@@ -113,6 +124,7 @@ export const DEFAULT_OPTIONS: ScriptOptions = {
   includeMargins: false,
   solidTitle: false,
   appearance: "normal",
+  nightSheetAppearance: "normal",
   overleaf: "backingSheet",
   showNightSheet: true,
   iconScale: 1.7,

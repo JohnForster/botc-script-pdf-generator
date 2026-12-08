@@ -1,6 +1,16 @@
 import { ScriptOptions } from "botc-character-sheet";
 import { Toggle, Select, Slider } from "../ui";
-import { AppearanceLevel, OverleafType } from "../../types/options";
+import {
+  APPEARANCE_LABELS,
+  APPEARANCE_LEVELS,
+  AppearanceLevel,
+  OverleafType,
+} from "../../types/options";
+
+export const APPEARANCE_OPTIONS = APPEARANCE_LEVELS.map((value) => ({
+  value,
+  label: APPEARANCE_LABELS[value],
+}));
 
 export type InlineJinxIconsMode = "none" | "primary" | "both";
 
@@ -32,12 +42,7 @@ export function CharacterSheetOptions({
       <Select
         label="Sizing:"
         value={options.appearance}
-        options={[
-          { value: "normal", label: "Normal" },
-          { value: "compact", label: "Small" },
-          { value: "super-compact", label: "Smaller" },
-          { value: "mega-compact", label: "Smallest" },
-        ]}
+        options={APPEARANCE_OPTIONS}
         onChange={(value) =>
           onOptionChange("appearance", value as AppearanceLevel)
         }

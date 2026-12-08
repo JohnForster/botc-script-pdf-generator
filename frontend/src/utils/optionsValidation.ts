@@ -1,6 +1,6 @@
 import { isSupportedLanguage, type ScriptOptions } from "botc-character-sheet";
 import type { ValidationIssue } from "../types/validation";
-import { DEFAULT_OPTIONS } from "../types/options";
+import { APPEARANCE_LEVELS, DEFAULT_OPTIONS } from "../types/options";
 import { validateColorField } from "./colorValidation";
 
 type NumericKey<T> = {
@@ -123,6 +123,22 @@ export function mergeAndValidateOptions(saved: unknown): {
       message: "'Icon scale' was invalid — reset to default.",
     });
     options.iconScale = DEFAULT_OPTIONS.iconScale;
+  }
+
+  if (!APPEARANCE_LEVELS.includes(options.appearance)) {
+    issues.push({
+      severity: "substituted",
+      message: "'Sizing' was invalid — reset to default.",
+    });
+    options.appearance = DEFAULT_OPTIONS.appearance;
+  }
+
+  if (!APPEARANCE_LEVELS.includes(options.nightSheetAppearance)) {
+    issues.push({
+      severity: "substituted",
+      message: "'Night sheet sizing' was invalid — reset to default.",
+    });
+    options.nightSheetAppearance = DEFAULT_OPTIONS.nightSheetAppearance;
   }
 
   if (!isSupportedLanguage(options.language)) {

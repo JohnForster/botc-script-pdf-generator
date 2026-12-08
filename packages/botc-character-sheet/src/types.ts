@@ -59,6 +59,12 @@ export interface LogoStyle {
   offsetY: number;
 }
 
+export type AppearanceLevel =
+  | "normal"
+  | "compact"
+  | "super-compact"
+  | "mega-compact";
+
 export interface ScriptOptions {
   color: string | string[];
   logo: string;
@@ -72,7 +78,9 @@ export interface ScriptOptions {
   showSwirls: boolean;
   includeMargins: boolean;
   solidTitle: boolean;
-  appearance: "normal" | "compact" | "super-compact" | "mega-compact";
+  appearance: AppearanceLevel;
+  /** Compactness of the night sheet, independent of the character sheet. */
+  nightSheetAppearance: AppearanceLevel;
   overleaf: "backingSheet" | "infoSheet" | "none";
   showNightSheet: boolean;
   iconScale: number;

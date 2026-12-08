@@ -22,7 +22,7 @@
   font-size: 11mm;
   line-height: var(--title-line-height);
   margin: calc(-7mm + var(--title-margin-top)) -7mm
-    calc(var(--title-margin-bottom)) -7mm;
+    calc(-7mm + var(--title-margin-bottom)) -7mm;
   padding: 7mm;
 
   max-width: 50%;
@@ -87,4 +87,41 @@
   opacity: 0.8;
   margin-right: 4px;
   margin-bottom: -1px;
+}
+
+/* Compact appearances: tighten spacing so long night orders fit one page */
+.bottom-trim-sheet.night-appearance-compact .sheet-content {
+  gap: 4mm;
+}
+
+.night-appearance-compact .night-sheet-order {
+  gap: 0.6mm;
+}
+
+.night-appearance-compact .reminder-text {
+  line-height: 1.25;
+}
+
+.bottom-trim-sheet.night-appearance-super-compact .sheet-content {
+  gap: 3mm;
+}
+
+.night-appearance-super-compact .night-sheet-order {
+  gap: 0.3mm;
+}
+
+.night-appearance-super-compact .reminder-text {
+  line-height: 1.15;
+}
+
+.bottom-trim-sheet.night-appearance-mega-compact .sheet-content {
+  gap: 2mm;
+}
+
+.night-appearance-mega-compact .night-sheet-order {
+  gap: 0;
+}
+
+.night-appearance-mega-compact .reminder-text {
+  line-height: 1;
 }

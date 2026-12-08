@@ -19,10 +19,17 @@ export const NightSheet = ({
   options,
 }: NightSheetProps) => {
   const labels = getLabels(options.language);
+  const appearance = options.nightSheetAppearance ?? "normal";
+  const className = [
+    "night-sheet",
+    appearance !== "normal" ? `night-appearance-${appearance}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <>
       {firstNightOrder && (
-        <BottomTrimSheet options={options}>
+        <BottomTrimSheet options={options} className={className}>
           <div className="night-sheet-heading">
             <h3 className="night-title">{labels.firstNight}</h3>
             <h3 className="script-title">{title}</h3>
@@ -40,7 +47,7 @@ export const NightSheet = ({
         </BottomTrimSheet>
       )}
       {otherNightOrder && (
-        <BottomTrimSheet options={options}>
+        <BottomTrimSheet options={options} className={className}>
           <div className="night-sheet-heading">
             <h3 className="night-title">{labels.otherNights}</h3>
             <h3 className="script-title">{title}</h3>

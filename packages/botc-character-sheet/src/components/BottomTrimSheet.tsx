@@ -11,11 +11,13 @@ import { getLabels } from "../i18n";
 
 export type BottomTrimSheetProps = {
   options: ScriptOptions;
+  className?: string;
   children: ComponentChildren;
 };
 
 export const BottomTrimSheet = ({
   options,
+  className,
   children,
 }: BottomTrimSheetProps) => {
   const { color, includeMargins, dimensions } = options;
@@ -27,7 +29,7 @@ export const BottomTrimSheet = ({
   return (
     <PrintablePage dimensions={dimensions}>
       <div
-        className="bottom-trim-sheet"
+        className={["bottom-trim-sheet", className].filter(Boolean).join(" ")}
         style={{
           transform: includeMargins ? "scale(0.952)" : undefined,
           "--header-gradient": gradient,

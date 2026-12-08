@@ -4,34 +4,52 @@ import type {
   ParsedScript,
   PageDimensions,
 } from "botc-character-sheet";
+import { APPEARANCE_LEVELS, type AppearanceLevel } from "../types/options";
 
-type Appearance = "normal" | "compact" | "super-compact" | "mega-compact";
+type AppearanceKey = "appearance" | "nightSheetAppearance";
 
 interface UseOverflowDetectionProps {
   options: ScriptOptions;
   setOptions: (updater: (prev: ScriptOptions) => ScriptOptions) => void;
   script: ParsedScript | null;
+  /** Which appearance option to step down when the sheet overflows. */
+  appearanceKey: AppearanceKey;
+  /** True if any of the sheets this option controls overflows its page. */
+  isOverflowing: () => boolean | null;
 }
 
-const APPEARANCE_LEVELS: Appearance[] = [
-  "normal",
-  "compact",
-  "super-compact",
-  "mega-compact",
-];
+/** The character sheet's content column is taller than the page. */
+export const characterSheetOverflows = () => {
+  const content = document.querySelector(".character-sheet .sheet-content");
+  if (!content) return null;
+  return content.scrollHeight > content.clientHeight;
+};
+
+/** Any night sheet page (first or other nights) is taller than the page. */
+export const nightSheetOverflows = () => {
+  const sheets = document.querySelectorAll(".night-sheet");
+  if (sheets.length === 0) return null;
+  return Array.from(sheets).some(
+    (sheet) => sheet.scrollHeight > sheet.clientHeight,
+  );
+};
 
 /**
- * Hook to detect if the CharacterSheet overflows its container and automatically
- * adjust the compactness level down (normal -> compact -> super-compact).
+ * Hook to detect if a sheet overflows its page and automatically adjust its
+ * compactness level down (normal -> compact -> super-compact -> mega-compact).
  */
 export function useOverflowDetection({
   options,
   setOptions,
   script,
+  appearanceKey,
+  isOverflowing,
 }: UseOverflowDetectionProps) {
-  const lastCheckedAppearanceRef = useRef<Appearance | null>(null);
+  const lastCheckedAppearanceRef = useRef<AppearanceLevel | null>(null);
   const lastCheckedDimensionsRef = useRef<PageDimensions | null>(null);
   const isAdjustingRef = useRef(false);
+
+  const currentAppearance = options[appearanceKey];
 
   // Reset detection when script changes
   useEffect(() => {
@@ -45,10 +63,6 @@ export function useOverflowDetection({
 
     // Debounce to allow DOM to settle after appearance changes
     const timeoutId = setTimeout(() => {
-      const characterSheet = document.querySelector(".sheet-content");
-      if (!characterSheet) return;
-
-      const currentAppearance = options.appearance;
       const currentDimensions = options.dimensions;
 
       // Prevent re-checking the same appearance level
@@ -59,9 +73,9 @@ export function useOverflowDetection({
         return;
       }
 
-      // Check if content overflows
-      const hasOverflow =
-        characterSheet.scrollHeight > characterSheet.clientHeight;
+      const hasOverflow = isOverflowing();
+      // Sheet isn't rendered (e.g. night sheet turned off)
+      if (hasOverflow === null) return;
 
       if (hasOverflow && !isAdjustingRef.current) {
         const currentIndex = APPEARANCE_LEVELS.indexOf(currentAppearance);
@@ -74,7 +88,7 @@ export function useOverflowDetection({
 
           setOptions((prev) => ({
             ...prev,
-            appearance: nextAppearance,
+            [appearanceKey]: nextAppearance,
           }));
 
           // Allow the next check after appearance has changed
@@ -82,7 +96,7 @@ export function useOverflowDetection({
             isAdjustingRef.current = false;
           }, 100);
         } else {
-          // We're at super-compact and still overflowing - nothing more we can do
+          // We're at the smallest level and still overflowing - nothing more we can do
           lastCheckedAppearanceRef.current = currentAppearance;
         }
       } else if (!hasOverflow) {
@@ -92,5 +106,13 @@ export function useOverflowDetection({
     }, 300); // 300ms debounce to allow rendering to complete
 
     return () => clearTimeout(timeoutId);
-  }, [options.appearance, script, setOptions, options.dimensions]);
+  }, [
+    currentAppearance,
+    script,
+    setOptions,
+    options.dimensions,
+    options.showNightSheet,
+    appearanceKey,
+    isOverflowing,
+  ]);
 }

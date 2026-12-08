@@ -15,6 +15,7 @@ export type {
   TitleStyle,
   LogoStyle,
   ScriptOptions,
+  AppearanceLevel,
   ParsedScript,
   NetworkPayload,
   PageDimensions,
