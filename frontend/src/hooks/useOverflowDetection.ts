@@ -16,6 +16,8 @@ interface UseOverflowDetectionProps {
   appearanceKey: AppearanceKey;
   /** True if any of the sheets this option controls overflows its page. */
   isOverflowing: () => boolean | null;
+  /** Changes whenever the sheet's content changes, forcing a re-check. */
+  contentKey?: string;
 }
 
 /** The character sheet's content column is taller than the page. */
@@ -44,9 +46,11 @@ export function useOverflowDetection({
   script,
   appearanceKey,
   isOverflowing,
+  contentKey = "",
 }: UseOverflowDetectionProps) {
   const lastCheckedAppearanceRef = useRef<AppearanceLevel | null>(null);
   const lastCheckedDimensionsRef = useRef<PageDimensions | null>(null);
+  const lastCheckedContentRef = useRef<string | null>(null);
   const isAdjustingRef = useRef(false);
 
   const currentAppearance = options[appearanceKey];
@@ -55,6 +59,7 @@ export function useOverflowDetection({
   useEffect(() => {
     lastCheckedAppearanceRef.current = null;
     lastCheckedDimensionsRef.current = null;
+    lastCheckedContentRef.current = null;
     isAdjustingRef.current = false;
   }, [script]);
 
@@ -68,7 +73,8 @@ export function useOverflowDetection({
       // Prevent re-checking the same appearance level
       if (
         lastCheckedAppearanceRef.current === currentAppearance &&
-        lastCheckedDimensionsRef.current === currentDimensions
+        lastCheckedDimensionsRef.current === currentDimensions &&
+        lastCheckedContentRef.current === contentKey
       ) {
         return;
       }
@@ -98,10 +104,14 @@ export function useOverflowDetection({
         } else {
           // We're at the smallest level and still overflowing - nothing more we can do
           lastCheckedAppearanceRef.current = currentAppearance;
+          lastCheckedDimensionsRef.current = currentDimensions;
+          lastCheckedContentRef.current = contentKey;
         }
       } else if (!hasOverflow) {
         // No overflow, mark this appearance as checked
         lastCheckedAppearanceRef.current = currentAppearance;
+        lastCheckedDimensionsRef.current = currentDimensions;
+        lastCheckedContentRef.current = contentKey;
       }
     }, 300); // 300ms debounce to allow rendering to complete
 
@@ -114,5 +124,6 @@ export function useOverflowDetection({
     options.showNightSheet,
     appearanceKey,
     isOverflowing,
+    contentKey,
   ]);
 }

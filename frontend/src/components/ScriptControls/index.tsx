@@ -7,6 +7,7 @@ import { FontOptions } from "./FontOptions";
 import { LogoOptions } from "./LogoOptions";
 import { CharacterSheetOptions } from "./CharacterSheetOptions";
 import { CharacterSheetBackOptions } from "./CharacterSheetBackOptions";
+import { NightSheetOptions } from "./NightSheetOptions";
 import { PrintOptions } from "./PrintOptions";
 import { ActionButtons } from "./ActionButtons";
 import { ScriptIssues } from "./ScriptIssues";
@@ -167,6 +168,15 @@ export function ScriptControls({
                 defaultOpen={false}
               >
                 <CharacterSheetBackOptions
+                  options={options}
+                  onOptionChange={onOptionChange}
+                />
+              </CollapsibleSection>
+            )}
+
+            {options.showNightSheet && (
+              <CollapsibleSection title="Night Sheet" defaultOpen={false}>
+                <NightSheetOptions
                   options={options}
                   onOptionChange={onOptionChange}
                 />

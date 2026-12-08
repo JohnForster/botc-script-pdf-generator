@@ -140,7 +140,7 @@ type JinxItemProps = {
   iconUrlTemplate?: string;
 };
 
-const JinxItem = ({ charMap, jinx, iconUrlTemplate }: JinxItemProps) => {
+export const JinxItem = ({ charMap, jinx, iconUrlTemplate }: JinxItemProps) => {
   const char1 = charMap.get(jinx.characters[0]);
   const char2 = charMap.get(jinx.characters[1]);
   return (

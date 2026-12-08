@@ -7,6 +7,13 @@ interface ChangelogEntry {
 
 const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-08",
+    changes: [
+      "Add night sheet sizing options to prevent overflowing",
+      "Add the ability to see Travellers, Fabled & Loric, and Jinxes on the night sheet",
+    ],
+  },
+  {
     date: "2026-12-07",
     changes: [
       "Add ability to export / import script library",

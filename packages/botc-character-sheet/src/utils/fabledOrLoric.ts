@@ -21,20 +21,21 @@ export function getFabledOrLoric(
     (iconUrlTemplate ? resolveIconUrl(iconUrlTemplate, char.id) : undefined) ??
     undefined;
 
+  // Fabled always come before loric
   const output = [
-    ...loric.map((lo) => ({
-      id: lo.id,
-      name: lo.name,
-      note: lo.ability,
-      team: "loric" as const,
-      image: getImage(lo),
-    })),
     ...fabled.map((fb) => ({
       id: fb.id,
       name: fb.name,
       note: fb.ability,
       team: "fabled" as const,
       image: getImage(fb),
+    })),
+    ...loric.map((lo) => ({
+      id: lo.id,
+      name: lo.name,
+      note: lo.ability,
+      team: "loric" as const,
+      image: getImage(lo),
     })),
   ];
 

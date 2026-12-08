@@ -86,13 +86,16 @@ interface CharacterCardProps {
   jinxedCharacters: ResolvedCharacter[];
   iconUrlTemplate?: string;
   jinxedWithLabel: string;
+  /** Extra lines shown under the ability (e.g. Bootlegger rules). */
+  extraAbilities?: string[];
 }
-function CharacterCard({
+export function CharacterCard({
   character,
   color,
   jinxedCharacters,
   iconUrlTemplate,
   jinxedWithLabel,
+  extraAbilities = [],
 }: CharacterCardProps) {
   const renderAbility = (ability: string) => {
     // Match square brackets at the end of the ability
@@ -144,6 +147,11 @@ function CharacterCard({
           )}
         </h3>
         <p className="character-ability">{renderAbility(character.ability)}</p>
+        {extraAbilities.map((line, i) => (
+          <p key={`extra-ability-${i}`} className="character-ability">
+            {line}
+          </p>
+        ))}
       </div>
     </div>
   );

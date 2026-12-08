@@ -97,6 +97,8 @@ export function FancyDoc({
         <>
           <NightSheet
             title={title}
+            characters={script.characters}
+            bootleggerRules={script.metadata?.bootlegger}
             firstNightOrder={nightOrders.first}
             otherNightOrder={nightOrders.other}
             options={options}

@@ -1,7 +1,5 @@
 import { ScriptOptions } from "botc-character-sheet";
-import { Select, Toggle } from "../ui";
-import { APPEARANCE_OPTIONS } from "./CharacterSheetOptions";
-import { AppearanceLevel } from "../../types/options";
+import { Toggle } from "../ui";
 import { ColorPicker } from "./ColorPicker";
 import { LanguageSelect } from "./LanguageSelect";
 import { DEFAULT_OPTIONS } from "../../types/options";
@@ -101,16 +99,7 @@ export function AppearanceOptions({
         checked={options.showNightSheet}
         onChange={(value) => onOptionChange("showNightSheet", value)}
       />
-      {options.showNightSheet && (
-        <Select
-          label="Night Sheet Sizing:"
-          value={options.nightSheetAppearance}
-          options={APPEARANCE_OPTIONS}
-          onChange={(value) =>
-            onOptionChange("nightSheetAppearance", value as AppearanceLevel)
-          }
-        />
-      )}
+
       <Toggle
         label="Teensy Mode"
         checked={options.teensy}

@@ -81,6 +81,12 @@ export interface ScriptOptions {
   appearance: AppearanceLevel;
   /** Compactness of the night sheet, independent of the character sheet. */
   nightSheetAppearance: AppearanceLevel;
+  /** Night sheet side column: travellers in the script. */
+  nightSheetTravellers: boolean;
+  /** Night sheet side column: fabled and loric in the script. */
+  nightSheetFabledAndLoric: boolean;
+  /** Night sheet side column: jinxes between characters in the script. */
+  nightSheetJinxes: boolean;
   overleaf: "backingSheet" | "infoSheet" | "none";
   showNightSheet: boolean;
   iconScale: number;

@@ -32,10 +32,80 @@
   filter: drop-shadow(0.2mm 0.1mm 0 #222d) drop-shadow(0mm 0mm 0.1mm #2228);
 }
 
+.night-sheet-columns {
+  display: flex;
+  gap: 6mm;
+}
+
+/* Night order takes ~60% of the width, the side column ~40% */
 .night-sheet-order {
+  flex: 3 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1mm;
+}
+
+.night-sheet-side {
+  flex: 2 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+/* Smaller character icons than the character sheet's, to suit the column */
+.night-sheet-side .character-icon {
+  width: 10mm;
+  max-height: 10mm;
+}
+
+.night-sheet-side .character-card {
+  align-items: flex-start;
+}
+
+.night-sheet-side .character-info {
+  padding-left: 0;
+}
+
+.night-sheet-side .character-ability {
+  font-size: 2.9mm;
+}
+
+/* Jinx icons: the artwork only fills about the middle half of each image, so
+   negative margins trim the transparent border from the layout. Spacing
+   around the icons then matches what's visible. */
+.night-sheet-side .jinx-icon {
+  width: 12mm;
+  height: 12mm;
+  margin: -2.75mm;
+  scale: var(--icon-scale, 1);
+}
+
+.night-sheet-side .jinx-divider {
+  display: none;
+}
+
+.night-sheet-side .jinx-icons {
+  gap: 0.5mm;
+}
+
+.night-sheet-side .jinx-item {
+  gap: 2.5mm;
+  margin-bottom: 2mm;
+}
+
+.night-sheet-side-title {
+  font-family: Dumbledor;
+  font-weight: lighter;
+  font-size: 5mm;
+  margin: 0 0 2mm 0;
+}
+
+/* No trailing space after the last item in each section */
+.night-sheet-side .character-card:last-child,
+.night-sheet-side .jinx-item:last-child {
+  margin-bottom: 0;
 }
 
 .night-sheet-entry {
@@ -124,4 +194,18 @@
 
 .night-appearance-mega-compact .reminder-text {
   line-height: 1;
+}
+
+.night-appearance-compact .night-sheet-side .character-card {
+  margin-bottom: 1mm;
+}
+
+.night-appearance-super-compact .night-sheet-side .character-card,
+.night-appearance-mega-compact .night-sheet-side .character-card {
+  margin-bottom: 0.5mm;
+}
+
+.night-appearance-super-compact .night-sheet-side,
+.night-appearance-mega-compact .night-sheet-side {
+  gap: 2.5mm;
 }

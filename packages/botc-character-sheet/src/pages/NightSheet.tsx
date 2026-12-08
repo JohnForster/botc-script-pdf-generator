@@ -1,14 +1,25 @@
-import { NightMarker, NightOrderEntry, ScriptOptions } from "../types";
+import {
+  NightMarker,
+  NightOrderEntry,
+  ResolvedCharacter,
+  ScriptOptions,
+} from "../types";
 import { getImageSrc } from "../utils/nightOrder";
 import "./NightSheet.css";
 import { teamColours } from "../utils/colours";
 import { BottomTrimSheet } from "../components/BottomTrimSheet";
+import { JinxItem } from "../components/JinxesAndSpecial";
+import { CharacterCard } from "./CharacterSection";
+import { findJinxes, groupCharactersByTeam } from "../utils/scriptUtils";
 import { getLabels, SheetLabels } from "../i18n";
 
 export type NightSheetProps = {
   title: string;
   firstNightOrder?: NightOrderEntry[];
   otherNightOrder?: NightOrderEntry[];
+  /** Every character in the script, for the side column. */
+  characters?: ResolvedCharacter[];
+  bootleggerRules?: string[];
   options: ScriptOptions;
 };
 
@@ -16,6 +27,8 @@ export const NightSheet = ({
   title,
   firstNightOrder,
   otherNightOrder,
+  characters = [],
+  bootleggerRules = [],
   options,
 }: NightSheetProps) => {
   const labels = getLabels(options.language);
@@ -26,45 +39,140 @@ export const NightSheet = ({
   ]
     .filter(Boolean)
     .join(" ");
+
+  const sideColumn = (
+    <NightSheetSideColumn
+      characters={characters}
+      bootleggerRules={bootleggerRules}
+      options={options}
+      labels={labels}
+    />
+  );
+
+  const renderPage = (
+    heading: string,
+    order: NightOrderEntry[],
+    night: "first" | "other",
+  ) => (
+    <BottomTrimSheet options={options} className={className}>
+      <div className="night-sheet-heading">
+        <h3 className="night-title">{heading}</h3>
+        <h3 className="script-title">{title}</h3>
+      </div>
+      <div className="night-sheet-columns">
+        <div className="night-sheet-order">
+          {order.map((reminder) => (
+            <NightSheetEntry
+              entry={reminder}
+              night={night}
+              iconUrlTemplate={options.iconUrlTemplate}
+              labels={labels}
+            />
+          ))}
+        </div>
+        {sideColumn}
+      </div>
+    </BottomTrimSheet>
+  );
+
   return (
     <>
-      {firstNightOrder && (
-        <BottomTrimSheet options={options} className={className}>
-          <div className="night-sheet-heading">
-            <h3 className="night-title">{labels.firstNight}</h3>
-            <h3 className="script-title">{title}</h3>
-          </div>
-          <div className="night-sheet-order">
-            {firstNightOrder.map((reminder) => (
-              <NightSheetEntry
-                entry={reminder}
-                night="first"
-                iconUrlTemplate={options.iconUrlTemplate}
-                labels={labels}
-              />
-            ))}
-          </div>
-        </BottomTrimSheet>
-      )}
-      {otherNightOrder && (
-        <BottomTrimSheet options={options} className={className}>
-          <div className="night-sheet-heading">
-            <h3 className="night-title">{labels.otherNights}</h3>
-            <h3 className="script-title">{title}</h3>
-          </div>
-          <div className="night-sheet-order">
-            {otherNightOrder.map((reminder) => (
-              <NightSheetEntry
-                entry={reminder}
-                night="other"
-                iconUrlTemplate={options.iconUrlTemplate}
-                labels={labels}
-              />
-            ))}
-          </div>
-        </BottomTrimSheet>
-      )}
+      {firstNightOrder &&
+        renderPage(labels.firstNight, firstNightOrder, "first")}
+      {otherNightOrder &&
+        renderPage(labels.otherNights, otherNightOrder, "other")}
     </>
+  );
+};
+
+type NightSheetSideColumnProps = {
+  characters: ResolvedCharacter[];
+  bootleggerRules: string[];
+  options: ScriptOptions;
+  labels: SheetLabels;
+};
+
+/**
+ * Travellers, fabled/loric and jinxes, styled as on the character sheet.
+ * Renders nothing when every section is turned off or empty, so the night
+ * order keeps the full page width.
+ */
+const NightSheetSideColumn = ({
+  characters,
+  bootleggerRules,
+  options,
+  labels,
+}: NightSheetSideColumnProps) => {
+  const { iconUrlTemplate } = options;
+  const grouped = groupCharactersByTeam(characters);
+  const travellers = options.nightSheetTravellers ? grouped.traveller : [];
+  // Fabled always come before loric, as on the other sheets
+  const fabledAndLoric = options.nightSheetFabledAndLoric
+    ? [...grouped.fabled, ...grouped.loric]
+    : [];
+  const jinxes = options.nightSheetJinxes
+    ? findJinxes(characters, options.useOldJinxes)
+    : [];
+
+  if (!travellers.length && !fabledAndLoric.length && !jinxes.length) {
+    return null;
+  }
+
+  const charMap = new Map(
+    characters.map((char) => [char.id.toLowerCase(), char]),
+  );
+
+  return (
+    <div className="night-sheet-side">
+      {travellers.length > 0 && (
+        <section className="night-sheet-side-section">
+          <h4 className="night-sheet-side-title">
+            {labels.recommendedTravellers}
+          </h4>
+          {travellers.map((char) => (
+            <CharacterCard
+              key={char.id}
+              character={char}
+              color={teamColours.traveller}
+              jinxedCharacters={[]}
+              iconUrlTemplate={iconUrlTemplate}
+              jinxedWithLabel={labels.jinxedWith}
+            />
+          ))}
+        </section>
+      )}
+      {fabledAndLoric.length > 0 && (
+        <section className="night-sheet-side-section">
+          <h4 className="night-sheet-side-title">{labels.fabledAndLoric}</h4>
+          {fabledAndLoric.map((char) => (
+            <CharacterCard
+              key={char.id}
+              character={char}
+              color={teamColours[char.team]}
+              jinxedCharacters={[]}
+              iconUrlTemplate={iconUrlTemplate}
+              jinxedWithLabel={labels.jinxedWith}
+              extraAbilities={
+                char.id === "bootlegger" ? bootleggerRules : undefined
+              }
+            />
+          ))}
+        </section>
+      )}
+      {jinxes.length > 0 && (
+        <section className="night-sheet-side-section">
+          <h4 className="night-sheet-side-title">{labels.jinxes}</h4>
+          {jinxes.map((jinx, i) => (
+            <JinxItem
+              key={`jinx-${i}`}
+              jinx={jinx}
+              charMap={charMap}
+              iconUrlTemplate={iconUrlTemplate}
+            />
+          ))}
+        </section>
+      )}
+    </div>
   );
 };
 

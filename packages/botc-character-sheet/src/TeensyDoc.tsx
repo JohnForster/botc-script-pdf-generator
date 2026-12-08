@@ -94,6 +94,8 @@ export const TeensyDoc = ({
                   options.showNightSheet && (
                     <NightSheet
                       title={title}
+                      characters={script.characters}
+                      bootleggerRules={script.metadata?.bootlegger}
                       firstNightOrder={nightOrders.first}
                       otherNightOrder={undefined}
                       options={options}
@@ -111,6 +113,8 @@ export const TeensyDoc = ({
                       options.showNightSheet && (
                         <NightSheet
                           title={title}
+                          characters={script.characters}
+                          bootleggerRules={script.metadata?.bootlegger}
                           firstNightOrder={undefined}
                           otherNightOrder={nightOrders.other}
                           options={options}
@@ -140,6 +144,8 @@ export const TeensyDoc = ({
                       options.showNightSheet && (
                         <NightSheet
                           title={title}
+                          characters={script.characters}
+                          bootleggerRules={script.metadata?.bootlegger}
                           firstNightOrder={undefined}
                           otherNightOrder={nightOrders.other}
                           options={options}
@@ -182,6 +188,8 @@ export const TeensyDoc = ({
           >
             <NightSheet
               title={title}
+              characters={script.characters}
+              bootleggerRules={script.metadata?.bootlegger}
               firstNightOrder={nightOrders.first}
               otherNightOrder={nightOrders.other}
               options={options}

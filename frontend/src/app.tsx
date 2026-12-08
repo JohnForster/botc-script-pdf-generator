@@ -206,6 +206,13 @@ function EditMode() {
     script,
     appearanceKey: "nightSheetAppearance",
     isOverflowing: nightSheetOverflows,
+    contentKey: [
+      options.nightSheetTravellers,
+      options.nightSheetFabledAndLoric,
+      options.nightSheetJinxes,
+      options.useOldJinxes,
+      options.language,
+    ].join(),
   });
 
   // Sync color and logo between options and script metadata when script changes
