@@ -53,10 +53,12 @@ export function ColorPicker({
             )}
           </div>
         ))}
-        <button type="button" className="text-button" onClick={onAddColor}>
-          <PlusIcon />
-          {isGradient ? "Add colour" : "Add gradient colour"}
-        </button>
+        {isGradient && (
+          <button type="button" className="text-button" onClick={onAddColor}>
+            <PlusIcon />
+            Add colour
+          </button>
+        )}
       </div>
     </Field>
   );
