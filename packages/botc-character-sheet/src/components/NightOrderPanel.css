@@ -1,6 +1,5 @@
 .night-orders-container {
-  background-image: url(/images/parchment_texture.jpg);
-  background-position: 0 -50%;
+  background-image: url(/images/parchment_texture_a4_lightened.jpg);
   font-family: Dumbledor;
   z-index: 1;
   background-size: 200mm;

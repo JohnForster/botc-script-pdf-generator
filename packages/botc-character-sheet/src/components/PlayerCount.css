@@ -13,8 +13,7 @@
 }
 
 .player-count-container.with-background {
-  background-image: url(/images/parchment_texture.jpg);
-  background-position: 0 -50%;
+  background-image: url(/images/parchment_texture_a4_lightened.jpg);
   background-size: 200mm;
 }
 .count-column {
