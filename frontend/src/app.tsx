@@ -45,7 +45,12 @@ import {
 import { mergeAndValidateOptions } from "./utils/optionsValidation";
 import type { ValidationIssue } from "./types/validation";
 import "./app.css";
-import { FancyDoc, ScriptOptions, TeensyDoc } from "botc-character-sheet";
+import {
+  FancyDoc,
+  hasNightSheetSideColumn,
+  ScriptOptions,
+  TeensyDoc,
+} from "botc-character-sheet";
 
 const APPEARANCE_ICON_SCALE: Record<string, number> = {
   normal: 1.7,
@@ -213,6 +218,9 @@ function EditMode() {
       options.useOldJinxes,
       options.language,
     ].join(),
+    // Only grow back when the side column goes away, not on every toggle
+    resetToNormalWhen:
+      !!script && !hasNightSheetSideColumn(script.characters, options),
   });
 
   // Sync color and logo between options and script metadata when script changes

@@ -93,6 +93,41 @@ type NightSheetSideColumnProps = {
 };
 
 /**
+ * What the night sheet's side column would show, given the toggles. Each list
+ * is empty when its toggle is off or the script has none.
+ */
+export function getNightSheetSideContent(
+  characters: ResolvedCharacter[],
+  options: ScriptOptions,
+) {
+  const grouped = groupCharactersByTeam(characters);
+  return {
+    travellers: options.nightSheetTravellers ? grouped.traveller : [],
+    // Fabled always come before loric, as on the other sheets
+    fabledAndLoric: options.nightSheetFabledAndLoric
+      ? [...grouped.fabled, ...grouped.loric]
+      : [],
+    jinxes: options.nightSheetJinxes
+      ? findJinxes(characters, options.useOldJinxes)
+      : [],
+  };
+}
+
+/** Whether the side column is shown, or the night order takes the full width. */
+export function hasNightSheetSideColumn(
+  characters: ResolvedCharacter[],
+  options: ScriptOptions,
+) {
+  const { travellers, fabledAndLoric, jinxes } = getNightSheetSideContent(
+    characters,
+    options,
+  );
+  return (
+    travellers.length > 0 || fabledAndLoric.length > 0 || jinxes.length > 0
+  );
+}
+
+/**
  * Travellers, fabled/loric and jinxes, styled as on the character sheet.
  * Renders nothing when every section is turned off or empty, so the night
  * order keeps the full page width.
@@ -104,19 +139,11 @@ const NightSheetSideColumn = ({
   labels,
 }: NightSheetSideColumnProps) => {
   const { iconUrlTemplate } = options;
-  const grouped = groupCharactersByTeam(characters);
-  const travellers = options.nightSheetTravellers ? grouped.traveller : [];
-  // Fabled always come before loric, as on the other sheets
-  const fabledAndLoric = options.nightSheetFabledAndLoric
-    ? [...grouped.fabled, ...grouped.loric]
-    : [];
-  const jinxes = options.nightSheetJinxes
-    ? findJinxes(characters, options.useOldJinxes)
-    : [];
-
-  if (!travellers.length && !fabledAndLoric.length && !jinxes.length) {
-    return null;
-  }
+  if (!hasNightSheetSideColumn(characters, options)) return null;
+  const { travellers, fabledAndLoric, jinxes } = getNightSheetSideContent(
+    characters,
+    options,
+  );
 
   const charMap = new Map(
     characters.map((char) => [char.id.toLowerCase(), char]),

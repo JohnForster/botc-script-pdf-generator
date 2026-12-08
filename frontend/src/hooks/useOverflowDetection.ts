@@ -18,6 +18,12 @@ interface UseOverflowDetectionProps {
   isOverflowing: () => boolean | null;
   /** Changes whenever the sheet's content changes, forcing a re-check. */
   contentKey?: string;
+  /**
+   * When this turns true (e.g. a side column disappears and frees space),
+   * reset the sheet to normal size and re-run the shrinking so it can grow
+   * back. Shrinking alone only ever steps down.
+   */
+  resetToNormalWhen?: boolean;
 }
 
 /** The character sheet's content column is taller than the page. */
@@ -47,13 +53,31 @@ export function useOverflowDetection({
   appearanceKey,
   isOverflowing,
   contentKey = "",
+  resetToNormalWhen = false,
 }: UseOverflowDetectionProps) {
   const lastCheckedAppearanceRef = useRef<AppearanceLevel | null>(null);
   const lastCheckedDimensionsRef = useRef<PageDimensions | null>(null);
   const lastCheckedContentRef = useRef<string | null>(null);
   const isAdjustingRef = useRef(false);
+  const previousResetRef = useRef({ script, value: resetToNormalWhen });
 
   const currentAppearance = options[appearanceKey];
+
+  // Only react to an option change on the same script: a newly loaded script
+  // keeps its saved size
+  useEffect(() => {
+    const previous = previousResetRef.current;
+    previousResetRef.current = { script, value: resetToNormalWhen };
+    if (previous.script !== script) return;
+    if (!resetToNormalWhen || previous.value) return;
+    lastCheckedAppearanceRef.current = null;
+    lastCheckedContentRef.current = null;
+    setOptions((prev) =>
+      prev[appearanceKey] === "normal"
+        ? prev
+        : { ...prev, [appearanceKey]: "normal" },
+    );
+  }, [resetToNormalWhen, script, appearanceKey, setOptions]);
 
   // Reset detection when script changes
   useEffect(() => {
