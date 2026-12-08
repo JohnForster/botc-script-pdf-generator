@@ -16,7 +16,7 @@ export function LanguageSelect({
 }: LanguageSelectProps) {
   return (
     <Select
-      label="Language"
+      label="Language (beta)"
       value={options.language}
       options={LANGUAGE_PACKS.map((pack) => ({
         value: pack.code,

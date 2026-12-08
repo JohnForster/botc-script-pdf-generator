@@ -22,7 +22,7 @@ export function ColorPicker({
     isGradient ? onColorArrayChange(index, value) : onColorChange(value);
 
   return (
-    <Field label={isGradient ? "Gradient" : "Colour"}>
+    <Field label={isGradient ? "Gradient" : "Colour select"}>
       <div className="color-list">
         {colors.map((c, index) => (
           <div key={index} className="color-row">
