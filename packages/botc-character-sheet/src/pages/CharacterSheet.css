@@ -135,6 +135,26 @@
   translate: var(--logo-offset-x, 0mm) var(--logo-offset-y, 0mm);
 }
 
+/* Wraps the title so a floating logo can be positioned against it. No
+   z-index, so the title's mix-blend-mode still blends with the page. */
+.sheet-title-anchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Out of the layout: its right edge sits at the title's left edge (centred
+   vertically), drawn over the swirls. The offsets only move it, so the
+   title's position and wrapping never change. */
+.script-logo-floating {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  z-index: 1;
+  margin: 0;
+  translate: var(--logo-offset-x, 0mm) calc(-50% + var(--logo-offset-y, 0mm));
+}
+
 .sheet-author {
   font-family: "Goudy Old Style", "Goudy Oldstyle", "Goudy", Georgia, serif;
   font-size: 3.5mm;

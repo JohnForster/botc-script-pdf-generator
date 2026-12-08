@@ -108,6 +108,7 @@ export const DEFAULT_LOGO_STYLE: LogoStyle = {
   scale: 1,
   offsetX: 0,
   offsetY: 0,
+  floating: false,
 };
 
 export const DEFAULT_OPTIONS: ScriptOptions = {

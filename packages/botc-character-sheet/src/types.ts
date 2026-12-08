@@ -59,6 +59,9 @@ export interface LogoStyle {
   offsetX: number;
   /** Vertical nudge in mm (positive moves down). Doesn't affect layout. */
   offsetY: number;
+  /** Take the logo out of the layout: it sits just left of the title, drawn
+   *  over the swirls, and the title stays centred on its own. */
+  floating: boolean;
 }
 
 export type AppearanceLevel =

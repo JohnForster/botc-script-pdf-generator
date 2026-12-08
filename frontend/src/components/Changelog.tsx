@@ -11,6 +11,7 @@ const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     changes: [
       "Add night sheet sizing options to prevent overflowing",
       "Add the ability to see Travellers, Fabled & Loric, and Jinxes on the night sheet",
+      "Logos can now sit to the side of the title, keeping the title centred",
     ],
   },
   {

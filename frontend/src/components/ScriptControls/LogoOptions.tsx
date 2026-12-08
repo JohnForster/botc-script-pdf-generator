@@ -14,9 +14,14 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
   const { logoStyle } = options;
   const update = <K extends keyof LogoStyle>(key: K, value: LogoStyle[K]) =>
     onOptionChange("logoStyle", { ...logoStyle, [key]: value });
-  const isDefault = (
-    Object.keys(DEFAULT_LOGO_STYLE) as (keyof LogoStyle)[]
-  ).every((key) => logoStyle[key] === DEFAULT_LOGO_STYLE[key]);
+  // Resetting the position keeps the chosen mode (floating or in-line).
+  const defaultPosition = {
+    ...DEFAULT_LOGO_STYLE,
+    floating: logoStyle.floating,
+  };
+  const isDefault = (Object.keys(defaultPosition) as (keyof LogoStyle)[]).every(
+    (key) => logoStyle[key] === defaultPosition[key],
+  );
 
   return (
     <>
@@ -26,6 +31,13 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
           checked={options.showLogo}
           onChange={(value) => onOptionChange("showLogo", value)}
         />
+        {options.showLogo && (
+          <Toggle
+            label="Keep title centred"
+            checked={logoStyle.floating}
+            onChange={(value) => update("floating", value)}
+          />
+        )}
       </FieldGroup>
 
       {options.showLogo && (
@@ -42,8 +54,8 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
           <Slider
             label="Horizontal"
             value={logoStyle.offsetX}
-            min={-15}
-            max={15}
+            min={logoStyle.floating ? -40 : -15}
+            max={logoStyle.floating ? 40 : 15}
             step={0.5}
             displayValue={`${logoStyle.offsetX} mm`}
             onChange={(value) => update("offsetX", value)}
@@ -62,7 +74,7 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
               type="button"
               className="secondary-button"
               disabled={isDefault}
-              onClick={() => onOptionChange("logoStyle", DEFAULT_LOGO_STYLE)}
+              onClick={() => onOptionChange("logoStyle", defaultPosition)}
             >
               Reset position
             </button>

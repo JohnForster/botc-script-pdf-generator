@@ -108,6 +108,9 @@ export function mergeAndValidateOptions(saved: unknown): {
     "Saved logo style",
     issues,
   );
+  if (typeof options.logoStyle.floating !== "boolean") {
+    options.logoStyle.floating = DEFAULT_OPTIONS.logoStyle.floating;
+  }
 
   options.titleStyle = validateNumericFields(
     options.titleStyle,

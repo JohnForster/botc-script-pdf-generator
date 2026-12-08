@@ -121,6 +121,7 @@ export function CharacterSheet({
             title={title}
             author={author}
             logo={showLogo ? logo : undefined}
+            logoFloating={logoVars.floating}
             solidHeader={solidTitle}
             labels={labels}
           />
@@ -191,6 +192,7 @@ const DEFAULT_LOGO_STYLE: LogoStyle = {
   scale: 1,
   offsetX: 0,
   offsetY: 0,
+  floating: false,
 };
 
 function Header({
@@ -199,6 +201,7 @@ function Header({
   title,
   author,
   logo,
+  logoFloating = false,
   solidHeader = false,
   labels,
 }: {
@@ -207,6 +210,7 @@ function Header({
   title: string;
   author?: string;
   logo?: string;
+  logoFloating?: boolean;
   solidHeader?: boolean;
   labels: SheetLabels;
 }) {
@@ -214,6 +218,9 @@ function Header({
   if (!showTitle && !logo && !showSwirls) {
     return null;
   }
+
+  // A floating logo hangs off the title, so it needs a title to anchor to.
+  const floating = Boolean(logo) && logoFloating && showTitle;
 
   return (
     <>
@@ -225,15 +232,20 @@ function Header({
           ></img>
         )}
 
-        {logo && <img className="script-logo" src={logo}></img>}
+        {logo && !floating && <img className="script-logo" src={logo}></img>}
         {showTitle && (
-          <span
-            style={{
-              mixBlendMode: solidHeader ? "normal" : "multiply",
-            }}
-          >
-            {title}
-          </span>
+          <div className="sheet-title-anchor">
+            {floating && (
+              <img className="script-logo script-logo-floating" src={logo} />
+            )}
+            <span
+              style={{
+                mixBlendMode: solidHeader ? "normal" : "multiply",
+              }}
+            >
+              {title}
+            </span>
+          </div>
         )}
         {showSwirls && (
           <img
