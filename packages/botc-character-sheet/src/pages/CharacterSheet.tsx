@@ -12,6 +12,7 @@ import { JinxesAndSpecial } from "../components/JinxesAndSpecial";
 import { CharacterSection } from "./CharacterSection";
 import { PrintablePage } from "../components/PrintablePage";
 import { formatLabel, getLabels, SheetLabels } from "../i18n";
+import { titleStyleVars } from "../utils/titleStyleVars";
 
 interface CharacterSheetProps {
   title: string;
@@ -96,12 +97,7 @@ export function CharacterSheet({
           {
             "--header-gradient": gradient,
             "--sidebar-width": options.teensy ? "10mm" : "15mm",
-            "--title-font": options.titleStyle.font,
-            "--title-letter-spacing": `${options.titleStyle.letterSpacing}mm`,
-            "--title-word-spacing": `${options.titleStyle.wordSpacing}mm`,
-            "--title-line-height": `${options.titleStyle.lineHeight}mm`,
-            "--title-margin-top": `${options.titleStyle.marginTop}mm`,
-            "--title-margin-bottom": `${options.titleStyle.marginBottom}mm`,
+            ...titleStyleVars(options.titleStyle),
             "--icon-scale": (iconScale / 1.7).toString(),
             "--logo-scale": logoVars.scale.toString(),
             // Offsets are applied as a translate so they never change how much

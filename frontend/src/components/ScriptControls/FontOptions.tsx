@@ -29,8 +29,8 @@ const CUSTOM_PREFIX = "custom:";
 const SPACING_FIELDS: {
   key: keyof Pick<
     TitleStyle,
-    | "letterSpacing"
-    | "wordSpacing"
+    | "letterSpacingPercent"
+    | "wordSpacingPercent"
     | "lineHeight"
     | "backLineHeight"
     | "marginTop"
@@ -38,13 +38,29 @@ const SPACING_FIELDS: {
   >;
   label: string;
   step: number;
+  unit: string;
 }[] = [
-  { key: "letterSpacing", label: "Letter spacing", step: 0.1 },
-  { key: "wordSpacing", label: "Word spacing", step: 0.1 },
-  { key: "lineHeight", label: "Line height", step: 0.5 },
-  { key: "backLineHeight", label: "Back line height", step: 0.5 },
-  { key: "marginTop", label: "Margin top", step: 0.5 },
-  { key: "marginBottom", label: "Margin bottom", step: 0.5 },
+  {
+    key: "letterSpacingPercent",
+    label: "Letter spacing",
+    step: 0.5,
+    unit: "%",
+  },
+  { key: "wordSpacingPercent", label: "Word spacing", step: 0.5, unit: "%" },
+  {
+    key: "lineHeight",
+    label: "Character sheet line height",
+    step: 0.5,
+    unit: "mm",
+  },
+  {
+    key: "backLineHeight",
+    label: "Back sheet line height",
+    step: 0.5,
+    unit: "mm",
+  },
+  { key: "marginTop", label: "Margin top", step: 0.5, unit: "mm" },
+  { key: "marginBottom", label: "Margin bottom", step: 0.5, unit: "mm" },
 ];
 
 interface FontOptionsProps {
@@ -156,13 +172,13 @@ export function FontOptions({
 
       <FieldGroup title="Title spacing">
         <FieldGrid>
-          {SPACING_FIELDS.map(({ key, label, step }) => (
+          {SPACING_FIELDS.map(({ key, label, step, unit }) => (
             <NumberInput
               key={key}
               label={label}
               value={titleStyle[key]}
               step={step}
-              unit="mm"
+              unit={unit}
               onChange={(value) => onTitleStyleChange({ [key]: value })}
             />
           ))}

@@ -85,7 +85,7 @@ small (around 5–20 KB per script). A plain file also stays easy to inspect.
     "titleStyle": {
       "font": "Utm Agin",
       "customFontUrl": "",
-      "letterSpacing": -0.6,
+      "letterSpacingPercent": -4.5,
       "…": "…",
     },
     "dimensions": { "width": 210, "height": 297, "margin": 0, "bleed": 0 },
@@ -99,6 +99,11 @@ small (around 5–20 KB per script). A plain file also stays easy to inspect.
   normalise or re-serialise it beyond `JSON.stringify`.
 - `options` is the complete `ScriptOptions` at export time.
   `color: string | string[]` is kept as it is (gradients included).
+- Title spacing was once stored in mm as `titleStyle.letterSpacing` and
+  `wordSpacing`. It is now `letterSpacingPercent` and `wordSpacingPercent` (a
+  percentage of the title font size). `mergeAndValidateOptions` converts the old
+  keys, so files with them still import. Old readers ignore the new keys, so this
+  needed no version bump.
 
 ### `SavedFont`
 

@@ -30,6 +30,31 @@ function validateNumericFields<T extends object>(
   return result as unknown as T;
 }
 
+/**
+ * Title spacing used to be stored in mm, which looked different on every
+ * title because they are different sizes. It's now a percentage of the font
+ * size; old values are converted relative to the 14mm front-sheet title, so
+ * that title keeps its look.
+ */
+const LEGACY_SPACING_FONT_SIZE_MM = 14;
+const LEGACY_SPACING_KEYS = {
+  letterSpacing: "letterSpacingPercent",
+  wordSpacing: "wordSpacingPercent",
+} as const;
+
+function migrateTitleStyle(titleStyle: unknown): unknown {
+  if (!titleStyle || typeof titleStyle !== "object") return titleStyle;
+  const result = { ...(titleStyle as Record<string, unknown>) };
+  for (const [legacyKey, key] of Object.entries(LEGACY_SPACING_KEYS)) {
+    const legacy = result[legacyKey];
+    delete result[legacyKey];
+    if (key in result || typeof legacy !== "number") continue;
+    const percent = (legacy / LEGACY_SPACING_FONT_SIZE_MM) * 100;
+    result[key] = Math.round(percent * 10) / 10;
+  }
+  return result;
+}
+
 export function mergeAndValidateOptions(saved: unknown): {
   options: ScriptOptions;
   issues: ValidationIssue[];
@@ -56,7 +81,7 @@ export function mergeAndValidateOptions(saved: unknown): {
     },
     titleStyle: {
       ...DEFAULT_OPTIONS.titleStyle,
-      ...(savedOptions.titleStyle as
+      ...(migrateTitleStyle(savedOptions.titleStyle) as
         | Partial<ScriptOptions["titleStyle"]>
         | undefined),
     },
@@ -88,8 +113,8 @@ export function mergeAndValidateOptions(saved: unknown): {
     options.titleStyle,
     DEFAULT_OPTIONS.titleStyle,
     [
-      "letterSpacing",
-      "wordSpacing",
+      "letterSpacingPercent",
+      "wordSpacingPercent",
       "lineHeight",
       "backLineHeight",
       "marginTop",

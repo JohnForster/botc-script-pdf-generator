@@ -8,6 +8,7 @@ import "./BottomTrimSheet.css";
 import { PrintablePage } from "./PrintablePage";
 import { ScriptOptions } from "../types";
 import { getLabels } from "../i18n";
+import { titleStyleVars } from "../utils/titleStyleVars";
 
 export type BottomTrimSheetProps = {
   options: ScriptOptions;
@@ -33,12 +34,7 @@ export const BottomTrimSheet = ({
         style={{
           transform: includeMargins ? "scale(0.952)" : undefined,
           "--header-gradient": gradient,
-          "--title-font": options.titleStyle.font,
-          "--title-letter-spacing": `${options.titleStyle.letterSpacing}mm`,
-          "--title-word-spacing": `${options.titleStyle.wordSpacing}mm`,
-          "--title-line-height": `${options.titleStyle.lineHeight}mm`,
-          "--title-margin-top": `${options.titleStyle.marginTop}mm`,
-          "--title-margin-bottom": `${options.titleStyle.marginBottom}mm`,
+          ...titleStyleVars(options.titleStyle),
           "--icon-scale": (options.iconScale / 1.7).toString(),
         }}
       >

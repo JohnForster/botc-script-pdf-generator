@@ -40,8 +40,10 @@ export interface NightOrders {
 
 export interface TitleStyle {
   font: string;
-  letterSpacing: number;
-  wordSpacing: number;
+  /** Percentage of the title font size, so it scales with each title. */
+  letterSpacingPercent: number;
+  /** Percentage of the title font size, so it scales with each title. */
+  wordSpacingPercent: number;
   lineHeight: number;
   backLineHeight: number;
   marginTop: number;
