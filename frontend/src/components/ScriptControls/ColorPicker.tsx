@@ -1,4 +1,5 @@
 import { randomColor } from "../../types/options";
+import { Field, IconButton, CloseIcon, PlusIcon } from "../ui";
 
 interface ColorPickerProps {
   color: string | string[];
@@ -16,70 +17,47 @@ export function ColorPicker({
   onRemoveColor,
 }: ColorPickerProps) {
   const isGradient = Array.isArray(color);
+  const colors = isGradient ? color : [color];
+  const setColor = (index: number, value: string) =>
+    isGradient ? onColorArrayChange(index, value) : onColorChange(value);
 
   return (
-    <div className="color-picker-section">
-      <label className="color-label">
-        {isGradient ? "Gradient Colours:" : "Colour:"}
-      </label>
-      {!isGradient ? (
-        <>
-          <input
-            id="sidebar-color"
-            type="color"
-            value={color as string}
-            onInput={(e) => onColorChange((e.target as HTMLInputElement).value)}
-            className="color-input"
-          />
-          <button
-            onClick={() => onColorChange(randomColor())}
-            className="update-button color-picker-icon-button"
-          >
-            🎲
-          </button>
-        </>
-      ) : (
-        <div className="color-picker-gradient">
-          {(color as string[]).map((c, index) => (
-            <div key={index} className="color-picker-row">
-              <input
-                type="color"
-                value={c}
-                onInput={(e) =>
-                  onColorArrayChange(
-                    index,
-                    (e.target as HTMLInputElement).value,
-                  )
-                }
-                className="color-input"
-              />
-              <button
-                onClick={() => onColorArrayChange(index, randomColor())}
-                className="update-button color-picker-icon-button"
-                title="Randomize this color"
+    <Field label={isGradient ? "Gradient" : "Colour"}>
+      <div className="color-list">
+        {colors.map((c, index) => (
+          <div key={index} className="color-row">
+            <input
+              type="color"
+              value={c}
+              onInput={(e) =>
+                setColor(index, (e.target as HTMLInputElement).value)
+              }
+              className="color-swatch"
+              aria-label={`Colour ${index + 1}`}
+            />
+            <span className="color-hex">{c.toUpperCase()}</span>
+            <IconButton
+              title="Randomise this colour"
+              onClick={() => setColor(index, randomColor())}
+            >
+              <span className="icon-button-emoji">🎲</span>
+            </IconButton>
+            {colors.length > 1 && (
+              <IconButton
+                title="Remove this colour"
+                variant="danger"
+                onClick={() => onRemoveColor(index)}
               >
-                🎲
-              </button>
-              {(color as string[]).length > 1 && (
-                <button
-                  onClick={() => onRemoveColor(index)}
-                  className="update-button color-picker-action-button"
-                  title="Remove this color"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          ))}
-          <button
-            onClick={onAddColor}
-            className="update-button color-picker-add-button"
-            title="Add another color"
-          >
-            + Add Color
-          </button>
-        </div>
-      )}
-    </div>
+                <CloseIcon />
+              </IconButton>
+            )}
+          </div>
+        ))}
+        <button type="button" className="text-button" onClick={onAddColor}>
+          <PlusIcon />
+          {isGradient ? "Add colour" : "Add gradient colour"}
+        </button>
+      </div>
+    </Field>
   );
 }

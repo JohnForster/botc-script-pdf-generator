@@ -1,5 +1,12 @@
 import { ScriptOptions } from "botc-character-sheet";
-import { Toggle } from "../ui";
+import {
+  FieldGroup,
+  IconButton,
+  Select,
+  TextInput,
+  Toggle,
+  TrashIcon,
+} from "../ui";
 import { ColorPicker } from "./ColorPicker";
 import { LanguageSelect } from "./LanguageSelect";
 import { DEFAULT_OPTIONS } from "../../types/options";
@@ -28,84 +35,63 @@ export function AppearanceOptions({
 }: AppearanceOptionsProps) {
   return (
     <>
-      <ColorPicker
-        color={options.color}
-        onColorChange={onColorChange}
-        onColorArrayChange={onColorArrayChange}
-        onAddColor={onAddColor}
-        onRemoveColor={onRemoveColor}
-      />
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Logo URL</span>
-          <input
-            type="text"
-            value={options.logo}
-            placeholder="https://example.com/logo.png"
-            onInput={(e) => onLogoChange((e.target as HTMLInputElement).value)}
-            className="text-input"
-          />
-        </label>
-        {options.logo && (
-          <button
-            type="button"
-            className="delete-button"
-            onClick={() => onLogoChange("")}
-            title="Clear logo"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+      <FieldGroup>
+        <Select
+          label="Script type"
+          value={options.teensy ? "teensy" : "normal"}
+          options={[
+            { value: "normal", label: "Normal" },
+            { value: "teensy", label: "Teensy" },
+          ]}
+          onChange={(value) => onOptionChange("teensy", value === "teensy")}
+        />
+        <ColorPicker
+          color={options.color}
+          onColorChange={onColorChange}
+          onColorArrayChange={onColorArrayChange}
+          onAddColor={onAddColor}
+          onRemoveColor={onRemoveColor}
+        />
+        <TextInput
+          label="Logo URL"
+          value={options.logo}
+          placeholder="https://example.com/logo.png"
+          onInput={onLogoChange}
+        >
+          {options.logo && (
+            <IconButton
+              title="Clear logo"
+              variant="danger"
+              onClick={() => onLogoChange("")}
             >
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-          </button>
+              <TrashIcon />
+            </IconButton>
+          )}
+        </TextInput>
+        {options.iconUrlTemplate !== DEFAULT_OPTIONS.iconUrlTemplate && (
+          <TextInput
+            label="Icon URL"
+            value={options.iconUrlTemplate}
+            placeholder="https://example.com/icons/{id}.png"
+            onInput={(value) => onOptionChange("iconUrlTemplate", value)}
+            hint={
+              <>
+                Set by script metadata. <code>{"{id}"}</code> is replaced with
+                the character ID.
+              </>
+            }
+          />
         )}
-      </div>
-      {options.iconUrlTemplate !== DEFAULT_OPTIONS.iconUrlTemplate && (
-        <div>
-          <div className="form-control">
-            <label className="form-control-label">
-              <span className="form-control-text">Icon URL Template</span>
-              <input
-                type="text"
-                value={options.iconUrlTemplate}
-                placeholder="https://example.com/icons/{id}.png"
-                onInput={(e) =>
-                  onOptionChange(
-                    "iconUrlTemplate",
-                    (e.target as HTMLInputElement).value,
-                  )
-                }
-                className="text-input"
-              />
-            </label>
-          </div>
-          <p className="print-options-hint">
-            Icon URL set by script metadata. Uses <code>{"{id}"}</code> as a
-            placeholder for the character ID.
-          </p>
-        </div>
-      )}
-      <Toggle
-        label="Include Night Sheet"
-        checked={options.showNightSheet}
-        onChange={(value) => onOptionChange("showNightSheet", value)}
-      />
+        <LanguageSelect options={options} onOptionChange={onOptionChange} />
+      </FieldGroup>
 
-      <Toggle
-        label="Teensy Mode"
-        checked={options.teensy}
-        onChange={(value) => onOptionChange("teensy", value)}
-      />
-      <LanguageSelect options={options} onOptionChange={onOptionChange} />
+      <FieldGroup title="Output">
+        <Toggle
+          label="Include night sheet"
+          checked={options.showNightSheet}
+          onChange={(value) => onOptionChange("showNightSheet", value)}
+        />
+      </FieldGroup>
     </>
   );
 }

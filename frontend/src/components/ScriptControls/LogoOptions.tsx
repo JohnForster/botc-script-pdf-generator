@@ -1,5 +1,5 @@
 import { LogoStyle, ScriptOptions } from "botc-character-sheet";
-import { Slider, Toggle } from "../ui";
+import { FieldGroup, Slider, Toggle } from "../ui";
 import { DEFAULT_LOGO_STYLE } from "../../types/options";
 
 interface LogoOptionsProps {
@@ -20,14 +20,16 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
 
   return (
     <>
-      <Toggle
-        label="Show Logo"
-        checked={options.showLogo}
-        onChange={(value) => onOptionChange("showLogo", value)}
-      />
+      <FieldGroup>
+        <Toggle
+          label="Show logo"
+          checked={options.showLogo}
+          onChange={(value) => onOptionChange("showLogo", value)}
+        />
+      </FieldGroup>
 
       {options.showLogo && (
-        <>
+        <FieldGroup title="Position">
           <Slider
             label="Size"
             value={logoStyle.scale}
@@ -38,32 +40,34 @@ export function LogoOptions({ options, onOptionChange }: LogoOptionsProps) {
             onChange={(value) => update("scale", value)}
           />
           <Slider
-            label="Horizontal Offset"
+            label="Horizontal"
             value={logoStyle.offsetX}
             min={-15}
             max={15}
             step={0.5}
-            displayValue={`${logoStyle.offsetX}mm`}
+            displayValue={`${logoStyle.offsetX} mm`}
             onChange={(value) => update("offsetX", value)}
           />
           <Slider
-            label="Vertical Offset"
+            label="Vertical"
             value={logoStyle.offsetY}
             min={-15}
             max={15}
             step={0.5}
-            displayValue={`${logoStyle.offsetY}mm`}
+            displayValue={`${logoStyle.offsetY} mm`}
             onChange={(value) => update("offsetY", value)}
           />
-          <button
-            type="button"
-            className="update-button"
-            disabled={isDefault}
-            onClick={() => onOptionChange("logoStyle", DEFAULT_LOGO_STYLE)}
-          >
-            Reset Logo Settings
-          </button>
-        </>
+          <div className="field-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={isDefault}
+              onClick={() => onOptionChange("logoStyle", DEFAULT_LOGO_STYLE)}
+            >
+              Reset position
+            </button>
+          </div>
+        </FieldGroup>
       )}
     </>
   );

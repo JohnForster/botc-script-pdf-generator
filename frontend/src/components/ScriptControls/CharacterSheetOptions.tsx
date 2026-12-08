@@ -1,5 +1,6 @@
 import { ScriptOptions } from "botc-character-sheet";
-import { Toggle, Select, Slider } from "../ui";
+import { FieldGroup, Toggle, Select, Slider } from "../ui";
+import { CharacterSheetBackOptions } from "./CharacterSheetBackOptions";
 import {
   APPEARANCE_LABELS,
   APPEARANCE_LEVELS,
@@ -28,90 +29,97 @@ export function CharacterSheetOptions({
 }: CharacterSheetOptionsProps) {
   return (
     <>
-      <Select
-        label="Overleaf:"
-        value={options.overleaf}
-        options={[
-          { value: "backingSheet", label: "Backing Sheet" },
-          { value: "infoSheet", label: "Info Sheet" },
-          { value: "none", label: "None" },
-        ]}
-        onChange={(value) => onOptionChange("overleaf", value as OverleafType)}
-      />
+      <FieldGroup>
+        <Select
+          label="Overleaf"
+          value={options.overleaf}
+          options={[
+            { value: "backingSheet", label: "Backing Sheet" },
+            { value: "infoSheet", label: "Info Sheet" },
+            { value: "none", label: "None" },
+          ]}
+          onChange={(value) =>
+            onOptionChange("overleaf", value as OverleafType)
+          }
+        />
+        <Select
+          label="Sizing"
+          value={options.appearance}
+          options={APPEARANCE_OPTIONS}
+          onChange={(value) =>
+            onOptionChange("appearance", value as AppearanceLevel)
+          }
+        />
+        <Slider
+          label="Icon scale"
+          value={options.iconScale}
+          min={0.5}
+          max={3}
+          step={0.1}
+          displayValue={`${options.iconScale.toFixed(1)}×`}
+          onChange={(value) => onOptionChange("iconScale", value)}
+        />
+      </FieldGroup>
 
-      <Select
-        label="Sizing:"
-        value={options.appearance}
-        options={APPEARANCE_OPTIONS}
-        onChange={(value) =>
-          onOptionChange("appearance", value as AppearanceLevel)
-        }
-      />
+      <FieldGroup title="Display">
+        <Toggle
+          label="Show title"
+          checked={options.showTitle}
+          onChange={(value) => onOptionChange("showTitle", value)}
+        />
+        <Toggle
+          label="Solid title"
+          checked={options.solidTitle}
+          onChange={(value) => onOptionChange("solidTitle", value)}
+        />
+        <Toggle
+          label="Show author"
+          checked={options.showAuthor}
+          onChange={(value) => onOptionChange("showAuthor", value)}
+        />
+        <Toggle
+          label="Show swirls"
+          checked={options.showSwirls}
+          onChange={(value) => onOptionChange("showSwirls", value)}
+        />
+        <Toggle
+          label="Show Fabled & Loric"
+          checked={options.showFabledAndLoric}
+          onChange={(value) => onOptionChange("showFabledAndLoric", value)}
+        />
+      </FieldGroup>
 
-      <Toggle
-        label="Show Author"
-        checked={options.showAuthor}
-        onChange={(value) => onOptionChange("showAuthor", value)}
-      />
+      <FieldGroup title="Jinxes">
+        <Toggle
+          label="Show jinxes"
+          checked={options.showJinxes}
+          onChange={(value) => onOptionChange("showJinxes", value)}
+        />
+        <Toggle
+          label="Use old jinxes"
+          checked={options.useOldJinxes}
+          onChange={(value) => onOptionChange("useOldJinxes", value)}
+        />
+        <Select
+          label="Inline icons"
+          value={options.inlineJinxIcons}
+          options={[
+            { value: "none", label: "None" },
+            { value: "primary", label: "Primary character only" },
+            { value: "both", label: "Both characters" },
+          ]}
+          onChange={(value) =>
+            onOptionChange("inlineJinxIcons", value as InlineJinxIconsMode)
+          }
+        />
+      </FieldGroup>
 
-      <Toggle
-        label="Show Title"
-        checked={options.showTitle}
-        onChange={(value) => onOptionChange("showTitle", value)}
-      />
-
-      <Toggle
-        label="Show Swirls"
-        checked={options.showSwirls}
-        onChange={(value) => onOptionChange("showSwirls", value)}
-      />
-
-      <Toggle
-        label="Show Fabled/Lorics"
-        checked={options.showFabledAndLoric}
-        onChange={(value) => onOptionChange("showFabledAndLoric", value)}
-      />
-
-      <Toggle
-        label="Show Jinxes"
-        checked={options.showJinxes}
-        onChange={(value) => onOptionChange("showJinxes", value)}
-      />
-
-      <Select
-        label="Inline Jinx Icons:"
-        value={options.inlineJinxIcons}
-        options={[
-          { value: "none", label: "None" },
-          { value: "primary", label: "Primary Character Only" },
-          { value: "both", label: "Both Characters" },
-        ]}
-        onChange={(value) =>
-          onOptionChange("inlineJinxIcons", value as InlineJinxIconsMode)
-        }
-      />
-
-      <Toggle
-        label="Use Old Jinxes"
-        checked={options.useOldJinxes}
-        onChange={(value) => onOptionChange("useOldJinxes", value)}
-      />
-
-      <Toggle
-        label="Solid Title"
-        checked={options.solidTitle}
-        onChange={(value) => onOptionChange("solidTitle", value)}
-      />
-
-      <Slider
-        label="Icon Scale"
-        value={options.iconScale}
-        min={0.5}
-        max={3}
-        step={0.1}
-        displayValue={options.iconScale.toFixed(1)}
-        onChange={(value) => onOptionChange("iconScale", value)}
-      />
+      {options.overleaf !== "none" && (
+        <CharacterSheetBackOptions
+          options={options}
+          onOptionChange={onOptionChange}
+        />
+      )}
     </>
   );
 }

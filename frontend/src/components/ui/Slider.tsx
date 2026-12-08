@@ -1,3 +1,6 @@
+import { useId } from "preact/hooks";
+import { Field } from "./Field";
+
 interface SliderProps {
   label: string;
   value: number;
@@ -17,12 +20,12 @@ export function Slider({
   displayValue,
   onChange,
 }: SliderProps) {
+  const id = useId();
+  const fill = ((value - min) / (max - min)) * 100;
   return (
-    <div className="slider-section">
-      <label className="slider-label">
-        {label}: {displayValue ?? value}
-      </label>
+    <Field label={label} htmlFor={id}>
       <input
+        id={id}
         type="range"
         min={min}
         max={max}
@@ -31,8 +34,12 @@ export function Slider({
         onInput={(e) =>
           onChange(parseFloat((e.target as HTMLInputElement).value))
         }
-        className="slider-input"
+        className="range"
+        style={{ "--fill": `${fill}%` }}
       />
-    </div>
+      <output className="range-value" htmlFor={id}>
+        {displayValue ?? value}
+      </output>
+    </Field>
   );
 }

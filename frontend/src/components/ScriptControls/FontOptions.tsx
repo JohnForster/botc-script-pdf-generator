@@ -1,5 +1,18 @@
-import { Select } from "../ui";
-import { TitleStyle } from "../../types/options";
+import {
+  FieldGrid,
+  FieldGroup,
+  IconButton,
+  NumberInput,
+  SaveIcon,
+  Select,
+  TextInput,
+  TrashIcon,
+} from "../ui";
+import {
+  DEFAULT_OPTIONS,
+  TITLE_FONT_DEFAULTS,
+  TitleStyle,
+} from "../../types/options";
 import { useSavedFonts } from "../../hooks/useSavedFonts";
 import { useFontLoadError } from "../../hooks/useFontLoadError";
 
@@ -13,38 +26,26 @@ const TITLE_FONT_OPTIONS = [
 
 const CUSTOM_PREFIX = "custom:";
 
-const TrashIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <polyline points="3 6 5 6 21 6"></polyline>
-    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-  </svg>
-);
-
-const SaveIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-    <polyline points="7 3 7 8 15 8"></polyline>
-  </svg>
-);
+const SPACING_FIELDS: {
+  key: keyof Pick<
+    TitleStyle,
+    | "letterSpacing"
+    | "wordSpacing"
+    | "lineHeight"
+    | "backLineHeight"
+    | "marginTop"
+    | "marginBottom"
+  >;
+  label: string;
+  step: number;
+}[] = [
+  { key: "letterSpacing", label: "Letter spacing", step: 0.1 },
+  { key: "wordSpacing", label: "Word spacing", step: 0.1 },
+  { key: "lineHeight", label: "Line height", step: 0.5 },
+  { key: "backLineHeight", label: "Back line height", step: 0.5 },
+  { key: "marginTop", label: "Margin top", step: 0.5 },
+  { key: "marginBottom", label: "Margin bottom", step: 0.5 },
+];
 
 interface FontOptionsProps {
   titleStyle: TitleStyle;
@@ -59,6 +60,19 @@ export function FontOptions({
   const customUrl = titleStyle.customFontUrl.trim();
   const selectedSavedFont = savedFonts.find((f) => f.url === customUrl);
   const fontLoadError = useFontLoadError(customUrl);
+
+  // Spacing defaults for the selected font (fonts without their own use the
+  // app defaults); the font and custom font URL are left alone.
+  const spacingDefaults = Object.fromEntries(
+    SPACING_FIELDS.map(({ key }) => [
+      key,
+      TITLE_FONT_DEFAULTS[titleStyle.font]?.[key] ??
+        DEFAULT_OPTIONS.titleStyle[key],
+    ]),
+  ) as Partial<TitleStyle>;
+  const isDefault = SPACING_FIELDS.every(
+    ({ key }) => titleStyle[key] === spacingDefaults[key],
+  );
 
   const fontOptions = [
     ...TITLE_FONT_OPTIONS,
@@ -83,184 +97,87 @@ export function FontOptions({
 
   return (
     <>
-      <Select
-        label="Title Font"
-        value={
-          selectedSavedFont
-            ? CUSTOM_PREFIX + selectedSavedFont.url
-            : titleStyle.font
-        }
-        options={fontOptions}
-        onChange={handleFontSelect}
-      >
-        {selectedSavedFont && (
-          <button
-            type="button"
-            className="delete-button"
-            onClick={() => {
-              deleteFont(selectedSavedFont.url);
-              onTitleStyleChange({ customFontUrl: "" });
-            }}
-            title="Remove font from saved fonts"
-          >
-            <TrashIcon />
-          </button>
-        )}
-      </Select>
-      <div>
-        <div className="form-control">
-          <label className="form-control-label">
-            <span className="form-control-text">Custom Font URL</span>
-            <input
-              type="text"
-              value={titleStyle.customFontUrl}
-              placeholder="https://example.com/font.ttf"
-              onInput={(e) =>
-                onTitleStyleChange({
-                  customFontUrl: (e.target as HTMLInputElement).value,
-                })
-              }
-              className="text-input"
-            />
-          </label>
-          {customUrl && !selectedSavedFont && (
-            <button
-              type="button"
-              className="delete-button font-save-button"
-              onClick={() => saveFont(customUrl)}
-              title="Save custom font to the font list"
-            >
-              <SaveIcon />
-            </button>
-          )}
-          {titleStyle.customFontUrl && (
-            <button
-              type="button"
-              className="delete-button"
-              onClick={() => onTitleStyleChange({ customFontUrl: "" })}
-              title="Clear custom font URL"
+      <FieldGroup>
+        <Select
+          label="Title font"
+          value={
+            selectedSavedFont
+              ? CUSTOM_PREFIX + selectedSavedFont.url
+              : titleStyle.font
+          }
+          options={fontOptions}
+          onChange={handleFontSelect}
+        >
+          {selectedSavedFont && (
+            <IconButton
+              title="Remove font from saved fonts"
+              variant="danger"
+              onClick={() => {
+                deleteFont(selectedSavedFont.url);
+                onTitleStyleChange({ customFontUrl: "" });
+              }}
             >
               <TrashIcon />
-            </button>
+            </IconButton>
           )}
-        </div>
-        <p className="print-options-hint">
-          Overrides the font selection above.
-        </p>
+        </Select>
+        <TextInput
+          label="Custom font URL"
+          value={titleStyle.customFontUrl}
+          placeholder="https://example.com/font.ttf"
+          onInput={(value) => onTitleStyleChange({ customFontUrl: value })}
+          hint="Overrides the title font above."
+        >
+          {customUrl && !selectedSavedFont && (
+            <IconButton
+              title="Save custom font to the font list"
+              variant="success"
+              onClick={() => saveFont(customUrl)}
+            >
+              <SaveIcon />
+            </IconButton>
+          )}
+          {titleStyle.customFontUrl && (
+            <IconButton
+              title="Clear custom font URL"
+              variant="danger"
+              onClick={() => onTitleStyleChange({ customFontUrl: "" })}
+            >
+              <TrashIcon />
+            </IconButton>
+          )}
+        </TextInput>
         {fontLoadError && (
           <p className="error-message font-load-error" role="alert">
             {fontLoadError}
           </p>
         )}
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Letter Spacing (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.letterSpacing}
-            step={0.1}
-            onInput={(e) =>
-              onTitleStyleChange({
-                letterSpacing:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Word Spacing (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.wordSpacing}
-            step={0.1}
-            onInput={(e) =>
-              onTitleStyleChange({
-                wordSpacing:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Line Height (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.lineHeight}
-            step={0.5}
-            onInput={(e) =>
-              onTitleStyleChange({
-                lineHeight:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Back Line Height (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.backLineHeight}
-            step={0.5}
-            onInput={(e) =>
-              onTitleStyleChange({
-                backLineHeight:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Margin Top (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.marginTop}
-            step={0.5}
-            onInput={(e) =>
-              onTitleStyleChange({
-                marginTop:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
-      <div className="form-control">
-        <label className="form-control-label">
-          <span className="form-control-text">Margin Bottom (mm)</span>
-          <input
-            type="number"
-            value={titleStyle.marginBottom}
-            step={0.5}
-            onInput={(e) =>
-              onTitleStyleChange({
-                marginBottom:
-                  parseFloat((e.target as HTMLInputElement).value) || 0,
-              })
-            }
-            className="text-input"
-            style={{ width: "80px" }}
-          />
-        </label>
-      </div>
+      </FieldGroup>
+
+      <FieldGroup title="Title spacing">
+        <FieldGrid>
+          {SPACING_FIELDS.map(({ key, label, step }) => (
+            <NumberInput
+              key={key}
+              label={label}
+              value={titleStyle[key]}
+              step={step}
+              unit="mm"
+              onChange={(value) => onTitleStyleChange({ [key]: value })}
+            />
+          ))}
+        </FieldGrid>
+        <div className="field-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={isDefault}
+            onClick={() => onTitleStyleChange(spacingDefaults)}
+          >
+            Reset spacing
+          </button>
+        </div>
+      </FieldGroup>
     </>
   );
 }

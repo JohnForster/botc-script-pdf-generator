@@ -1,5 +1,5 @@
 import { ScriptOptions } from "botc-character-sheet";
-import { Toggle } from "../ui";
+import { FieldGroup, Toggle } from "../ui";
 
 interface CharacterSheetBackOptionsProps {
   options: ScriptOptions;
@@ -14,25 +14,26 @@ export function CharacterSheetBackOptions({
   onOptionChange,
 }: CharacterSheetBackOptionsProps) {
   return (
-    <>
+    <FieldGroup
+      title={options.overleaf === "infoSheet" ? "Info sheet" : "Backing sheet"}
+    >
       <Toggle
-        label="Include Night Order"
+        label="Include night order"
         checked={options.displayNightOrder}
         onChange={(value) => onOptionChange("displayNightOrder", value)}
       />
       <Toggle
-        label="Include Player Counts"
+        label="Include player counts"
         checked={options.displayPlayerCounts}
         onChange={(value) => onOptionChange("displayPlayerCounts", value)}
       />
-
       {options.overleaf === "backingSheet" && (
         <Toggle
-          label="Shrink Minor Words"
+          label="Shrink minor words"
           checked={options.formatMinorWords}
           onChange={(value) => onOptionChange("formatMinorWords", value)}
         />
       )}
-    </>
+    </FieldGroup>
   );
 }

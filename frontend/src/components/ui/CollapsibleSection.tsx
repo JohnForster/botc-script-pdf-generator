@@ -22,9 +22,7 @@ export function CollapsibleSection({
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
       >
-        <span className="control-group-label" style={{ margin: 0 }}>
-          {title}
-        </span>
+        <span className="collapsible-title">{title}</span>
         <span className={`collapsible-chevron ${isOpen ? "open" : ""}`}>
           <ChevronIcon />
         </span>

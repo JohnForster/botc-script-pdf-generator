@@ -6,7 +6,6 @@ import { AppearanceOptions } from "./AppearanceOptions";
 import { FontOptions } from "./FontOptions";
 import { LogoOptions } from "./LogoOptions";
 import { CharacterSheetOptions } from "./CharacterSheetOptions";
-import { CharacterSheetBackOptions } from "./CharacterSheetBackOptions";
 import { NightSheetOptions } from "./NightSheetOptions";
 import { PrintOptions } from "./PrintOptions";
 import { ActionButtons } from "./ActionButtons";
@@ -143,7 +142,7 @@ export function ScriptControls({
               </CollapsibleSection>
             )}
 
-            <CollapsibleSection title="Font" defaultOpen={false}>
+            <CollapsibleSection title="Title Font" defaultOpen={false}>
               <FontOptions
                 titleStyle={options.titleStyle}
                 onTitleStyleChange={(changes) =>
@@ -161,18 +160,6 @@ export function ScriptControls({
                 onOptionChange={onOptionChange}
               />
             </CollapsibleSection>
-
-            {options.overleaf !== "none" && (
-              <CollapsibleSection
-                title="Character Sheet Back"
-                defaultOpen={false}
-              >
-                <CharacterSheetBackOptions
-                  options={options}
-                  onOptionChange={onOptionChange}
-                />
-              </CollapsibleSection>
-            )}
 
             {options.showNightSheet && (
               <CollapsibleSection title="Night Sheet" defaultOpen={false}>

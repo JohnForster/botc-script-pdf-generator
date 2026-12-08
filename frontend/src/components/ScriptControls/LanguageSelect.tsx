@@ -15,33 +15,33 @@ export function LanguageSelect({
   onOptionChange,
 }: LanguageSelectProps) {
   return (
-    <div>
-      <Select
-        label="🌍"
-        value={options.language}
-        options={LANGUAGE_PACKS.map((pack) => ({
-          value: pack.code,
-          label: pack.name,
-        }))}
-        onChange={(value) => onOptionChange("language", value)}
-      />
-      <p className="print-options-hint">
-        {options.language !== "en" && (
-          <>
-            <a
-              href={FEEDBACK_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Improve translation
-            </a>{" "}
-            ·{" "}
-          </>
-        )}
-        <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
-          Suggest a language
-        </a>
-      </p>
-    </div>
+    <Select
+      label="Language"
+      value={options.language}
+      options={LANGUAGE_PACKS.map((pack) => ({
+        value: pack.code,
+        label: pack.name,
+      }))}
+      onChange={(value) => onOptionChange("language", value)}
+      hint={
+        <>
+          {options.language !== "en" && (
+            <>
+              <a
+                href={FEEDBACK_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Improve translation
+              </a>
+              {" · "}
+            </>
+          )}
+          <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
+            Suggest a language
+          </a>
+        </>
+      }
+    />
   );
 }

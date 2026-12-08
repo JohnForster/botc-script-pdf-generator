@@ -1,5 +1,5 @@
 import { ScriptOptions } from "botc-character-sheet";
-import { Select, NumberInput } from "../ui";
+import { FieldGrid, FieldGroup, NumberInput, Select } from "../ui";
 import { PaperType } from "../../types/options";
 
 function getPaperType(width: number): PaperType {
@@ -35,50 +35,58 @@ export function PrintOptions({ options, onOptionChange }: PrintOptionsProps) {
 
   return (
     <>
-      <NumberInput
-        label="Number of Character Sheets:"
-        value={options.numberOfCharacterSheets}
-        min={1}
-        onChange={(value) => onOptionChange("numberOfCharacterSheets", value)}
-      />
+      <FieldGroup>
+        <Select
+          label="Paper"
+          value={paperType}
+          options={[
+            { value: "A4", label: "A4" },
+            { value: "Letter", label: "Letter" },
+          ]}
+          onChange={(value) => handlePaperChange(value as PaperType)}
+        />
+        <NumberInput
+          label="Character sheets"
+          value={options.numberOfCharacterSheets}
+          min={1}
+          unit="copies"
+          onChange={(value) =>
+            onOptionChange("numberOfCharacterSheets", Math.max(1, value))
+          }
+        />
+      </FieldGroup>
 
-      <Select
-        label="Paper Type:"
-        value={paperType}
-        options={[
-          { value: "A4", label: "A4" },
-          { value: "Letter", label: "Letter" },
-        ]}
-        onChange={(value) => handlePaperChange(value as PaperType)}
-      />
-
-      <NumberInput
-        label="Print Margin (mm):"
-        value={options.dimensions.margin}
-        min={0}
-        onChange={(value) =>
-          onOptionChange("dimensions", {
-            ...options.dimensions,
-            margin: value,
-          })
-        }
-      />
-
-      <NumberInput
-        label="Bleed (mm):"
-        value={options.dimensions.bleed}
-        min={0}
-        onChange={(value) =>
-          onOptionChange("dimensions", {
-            ...options.dimensions,
-            bleed: value,
-          })
-        }
-      />
-
-      <p className="print-options-hint">
-        For professional printing, try 2mm margin and 3mm bleed.
-      </p>
+      <FieldGroup title="Margins">
+        <FieldGrid>
+          <NumberInput
+            label="Print margin"
+            value={options.dimensions.margin}
+            min={0}
+            unit="mm"
+            onChange={(value) =>
+              onOptionChange("dimensions", {
+                ...options.dimensions,
+                margin: Math.max(0, value),
+              })
+            }
+          />
+          <NumberInput
+            label="Bleed"
+            value={options.dimensions.bleed}
+            min={0}
+            unit="mm"
+            onChange={(value) =>
+              onOptionChange("dimensions", {
+                ...options.dimensions,
+                bleed: Math.max(0, value),
+              })
+            }
+          />
+        </FieldGrid>
+        <p className="section-hint">
+          For professional printing, try 2 mm margin and 3 mm bleed.
+        </p>
+      </FieldGroup>
     </>
   );
 }
