@@ -17,6 +17,7 @@ interface ScriptControlsProps {
   hasScript: boolean;
   options: ScriptOptions;
   isScriptSorted: boolean;
+  isScriptSaved: boolean;
   scriptText: string;
   error: string | null;
   onFileUpload: (event: Event) => void;
@@ -52,6 +53,7 @@ export function ScriptControls({
   hasScript,
   options,
   isScriptSorted,
+  isScriptSaved,
   scriptText,
   error,
   issues,
@@ -105,6 +107,7 @@ export function ScriptControls({
 
             <ActionButtons
               isScriptSorted={isScriptSorted}
+              isScriptSaved={isScriptSaved}
               error={error}
               onSort={onSort}
               onGeneratePDF={onGeneratePDF}

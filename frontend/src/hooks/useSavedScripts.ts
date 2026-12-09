@@ -12,6 +12,8 @@ export interface SavedScript {
 }
 
 const STORAGE_KEY = "savedScripts";
+// The library entry the current script is auto-saved to, kept across reloads
+const ACTIVE_ID_KEY = "activeScriptId";
 
 function loadFromStorage(): SavedScript[] {
   try {
@@ -22,12 +24,30 @@ function loadFromStorage(): SavedScript[] {
   }
 }
 
+function loadInitialState() {
+  const scripts = loadFromStorage();
+  const storedId = localStorage.getItem(ACTIVE_ID_KEY);
+  // Ignore an ID whose entry was deleted (e.g. in another tab)
+  const activeId =
+    storedId && scripts.some((s) => s.id === storedId) ? storedId : null;
+  return { scripts, activeId };
+}
+
 export function useSavedScripts() {
-  const [savedScripts, setSavedScripts] =
-    useState<SavedScript[]>(loadFromStorage);
-  const [activeScriptId, setActiveScriptId] = useState<string | null>(null);
+  const [initial] = useState(loadInitialState);
+  const [savedScripts, setSavedScripts] = useState<SavedScript[]>(
+    initial.scripts,
+  );
+  const [activeScriptId, setActiveScriptId] = useState<string | null>(
+    initial.activeId,
+  );
   // Ref mirrors activeScriptId for synchronous reads in auto-save
-  const activeIdRef = useRef<string | null>(null);
+  const activeIdRef = useRef<string | null>(initial.activeId);
+
+  useEffect(() => {
+    if (activeScriptId) localStorage.setItem(ACTIVE_ID_KEY, activeScriptId);
+    else localStorage.removeItem(ACTIVE_ID_KEY);
+  }, [activeScriptId]);
 
   // Persist to localStorage when savedScripts changes
   useEffect(() => {

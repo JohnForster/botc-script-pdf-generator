@@ -1,5 +1,6 @@
 interface ActionButtonsProps {
   isScriptSorted: boolean;
+  isScriptSaved: boolean;
   error: string | null;
   onSort: () => void;
   onGeneratePDF: () => void;
@@ -16,6 +17,7 @@ interface ActionButtonsProps {
 
 export function ActionButtons({
   isScriptSorted,
+  isScriptSaved,
   error,
   onSort,
   onGeneratePDF,
@@ -71,7 +73,13 @@ export function ActionButtons({
           <LibraryIcon />
           Library ({savedScriptsCount})
         </button>
-        <button onClick={onSaveToLibrary} className="save-button">
+        <button
+          onClick={onSaveToLibrary}
+          className={`save-button${!isScriptSaved ? " glow" : ""}`}
+          title={
+            isScriptSaved ? undefined : "This script isn't in your library yet"
+          }
+        >
           <SaveIcon />
           Save
         </button>

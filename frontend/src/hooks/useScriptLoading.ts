@@ -81,9 +81,9 @@ export function useScriptLoading(
       const saved = localStorage.getItem("script");
       if (saved) {
         try {
-          const json = JSON5.parse(saved);
-          const parsed = loadScript(json);
-          onLoad?.(json, parsed);
+          // Restoring the last session's script, not loading a new one, so
+          // skip onLoad: it would unload the active library entry
+          loadScript(JSON5.parse(saved));
         } catch {
           /* ignore corrupt data */
         }

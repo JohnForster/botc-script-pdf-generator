@@ -483,6 +483,7 @@ function EditMode() {
               hasScript={!!script}
               options={options}
               isScriptSorted={isScriptSorted}
+              isScriptSaved={!!activeScriptId}
               error={error}
               issues={allIssues}
               scriptText={scriptText}
