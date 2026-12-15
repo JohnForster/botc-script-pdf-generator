@@ -394,11 +394,10 @@
 
 .ccc-logo {
   position: absolute;
-  bottom: 3mm;
+  bottom: calc(3mm + var(--print-bleed));
   left: 3mm;
   height: 8mm;
   margin-left: 3mm;
-  padding: var(--print-bleed);
 }
 
 .author-credit {
