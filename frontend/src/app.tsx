@@ -53,6 +53,9 @@ import {
   TeensyDoc,
 } from "botc-character-sheet";
 
+/** The teensy spread is landscape, so the editor previews it at 80%. */
+const TEENSY_PREVIEW_SCALE = 0.8;
+
 const APPEARANCE_ICON_SCALE: Record<string, number> = {
   normal: 1.7,
   compact: 1.6,
@@ -179,6 +182,9 @@ function EditMode() {
   } = useMobileControls({
     sheetWidthMm: options.dimensions.width,
     hasScript: !!script,
+    desktopPreview: options.teensy
+      ? { widthMm: options.dimensions.height, maxScale: TEENSY_PREVIEW_SCALE }
+      : { widthMm: options.dimensions.width, maxScale: 1 },
   });
 
   // Apply shared options when loaded from ?shared= parameter

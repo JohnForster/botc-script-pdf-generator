@@ -12,7 +12,7 @@ import { parseScript } from "../utils/scriptParser";
 import { sanitizeScript } from "../utils/scriptValidation";
 import { mergeAndValidateOptions } from "../utils/optionsValidation";
 import { calculateNightOrders } from "../utils/nightOrders";
-import { useMobilePreviewScale } from "../hooks/useMobileControls";
+import { usePreviewScale } from "../hooks/useMobileControls";
 import { ScriptIssues } from "./ScriptControls/ScriptIssues";
 
 interface ViewModeProps {
@@ -30,7 +30,7 @@ export function ViewMode({ scriptId }: ViewModeProps) {
   const [error, setError] = useState<string | null>(null);
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
 
-  useMobilePreviewScale(options.dimensions.width);
+  usePreviewScale(options.dimensions.width);
 
   useEffect(() => {
     async function fetchSharedScript() {

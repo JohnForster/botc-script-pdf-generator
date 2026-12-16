@@ -1407,6 +1407,24 @@ a:visited {
   color: var(--text-tertiary);
 }
 
+/* Desktop editor: keep the controls usable on narrow screens by shrinking the
+   preview beside them (--desktop-preview-scale is set by
+   usePreviewScale, which also applies the teensy preview's 80%) */
+@media (min-width: 1025px) {
+  .app:not(.view-mode) .controls {
+    min-width: 420px;
+  }
+
+  .app:not(.view-mode) .preview-section > * {
+    zoom: var(--desktop-preview-scale, 1);
+  }
+
+  .app:not(.view-mode) .preview-section.teensy-preview {
+    scale: none;
+    margin: 0;
+  }
+}
+
 /* Mobile toggles container - hidden by default on desktop */
 .mobile-toggles {
   display: none;
