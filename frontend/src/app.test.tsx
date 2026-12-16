@@ -170,26 +170,22 @@ describe("App", () => {
       expect(metaOf(editorScript()).name).toBe("From URL");
     });
 
-    // Known bug: the logo update overwrites the colour update in the script
-    test.failing(
-      "URL colour and logo parameters override the script's metadata",
-      async () => {
-        const script = makeScript("Coloured", {
-          colour: "#111111",
-          logo: "https://example.com/a.png",
-        });
-        setUrl(
-          `?${scriptParam(script)}&color=${encodeURIComponent("#abcdef")}&logo=${encodeURIComponent("https://example.com/b.png")}`,
-        );
-        render(<App />);
-        await waitFor(() =>
-          expect(metaOf(editorScript()).colour).toBe("#abcdef"),
-        );
-        expect(metaOf(editorScript()).logo).toBe("https://example.com/b.png");
-        expect(readStoredOptions().color).toBe("#abcdef");
-        expect(readStoredOptions().logo).toBe("https://example.com/b.png");
-      },
-    );
+    test("URL colour and logo parameters override the script's metadata", async () => {
+      const script = makeScript("Coloured", {
+        colour: "#111111",
+        logo: "https://example.com/a.png",
+      });
+      setUrl(
+        `?${scriptParam(script)}&color=${encodeURIComponent("#abcdef")}&logo=${encodeURIComponent("https://example.com/b.png")}`,
+      );
+      render(<App />);
+      await waitFor(() =>
+        expect(metaOf(editorScript()).colour).toBe("#abcdef"),
+      );
+      expect(metaOf(editorScript()).logo).toBe("https://example.com/b.png");
+      expect(readStoredOptions().color).toBe("#abcdef");
+      expect(readStoredOptions().logo).toBe("https://example.com/b.png");
+    });
 
     test("an icon URL template in the metadata is applied, and reset when absent", async () => {
       const template = "https://example.com/icons/{id}.png";
@@ -362,6 +358,10 @@ describe("App", () => {
   describe("output", () => {
     beforeEach(() => {
       window.print = mock(() => {});
+      // Generating calls the API; leave the request pending
+      globalThis.fetch = mock(
+        () => new Promise<Response>(() => {}),
+      ) as unknown as typeof fetch;
     });
 
     test("Browser Print logs usage and opens the print dialog", async () => {

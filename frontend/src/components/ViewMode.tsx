@@ -4,7 +4,6 @@ import type {
   ParsedScript,
   NightOrders,
 } from "botc-character-sheet";
-import { FancyDoc, TeensyDoc } from "botc-character-sheet";
 import { DEFAULT_OPTIONS } from "../types/options";
 import type { ValidationIssue } from "../types/validation";
 import { loadScript as loadSharedScript } from "../utils/scriptStorage";
@@ -14,6 +13,7 @@ import { mergeAndValidateOptions } from "../utils/optionsValidation";
 import { calculateNightOrders } from "../utils/nightOrders";
 import { usePreviewScale } from "../hooks/useMobileControls";
 import { ScriptIssues } from "./ScriptControls/ScriptIssues";
+import { SheetPreview } from "./SheetPreview";
 
 interface ViewModeProps {
   scriptId: string;
@@ -106,31 +106,13 @@ export function ViewMode({ scriptId }: ViewModeProps) {
 
       <ScriptIssues issues={issues} />
 
-      {script && options.teensy && (
-        <div className="preview-section teensy-preview">
-          <TeensyDoc
-            script={script}
-            options={{
-              ...options,
-              dimensions: {
-                ...options.dimensions,
-                width: options.dimensions.height / 2,
-                height: options.dimensions.width,
-              },
-            }}
-            nightOrders={nightOrders}
-          />
-        </div>
-      )}
-
-      {script && !options.teensy && (
-        <div className="preview-section">
-          <FancyDoc
-            script={script}
-            options={options}
-            nightOrders={nightOrders}
-          />
-        </div>
+      {script && (
+        <SheetPreview
+          script={script}
+          options={options}
+          nightOrders={nightOrders}
+          error={null}
+        />
       )}
     </div>
   );
