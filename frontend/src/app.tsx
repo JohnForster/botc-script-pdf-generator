@@ -34,6 +34,7 @@ import { ScriptControls } from "./components/ScriptControls";
 import { PdfModal } from "./components/PdfModal";
 import { ImageModal } from "./components/ImageModal";
 import { Changelog } from "./components/Changelog";
+import { AnnouncementBanner } from "./components/AnnouncementBanner";
 import { MobileControlsToggle } from "./components/MobileControlsToggle";
 import { SavedScriptsPanel } from "./components/SavedScriptsPanel";
 import { ViewMode } from "./components/ViewMode";
@@ -458,6 +459,7 @@ function EditMode() {
 
   return (
     <>
+      <AnnouncementBanner />
       <div className="app">
         {script && (
           <div className="mobile-toggles">

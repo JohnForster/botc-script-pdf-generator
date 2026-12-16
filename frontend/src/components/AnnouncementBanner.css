@@ -1,0 +1,68 @@
+.announcement-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 56px;
+  background: #8b0000;
+  color: #fff;
+  text-align: center;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.announcement-banner p {
+  margin: 0;
+}
+
+.announcement-banner p + p {
+  margin-top: 4px;
+}
+
+.announcement-banner a,
+.announcement-banner a:visited {
+  color: #ffe08a;
+  font-weight: bold;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.announcement-banner a:hover {
+  color: #fff;
+}
+
+.announcement-banner-dismiss {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.announcement-banner-dismiss svg {
+  width: 18px;
+  height: 18px;
+}
+
+.announcement-banner-dismiss:hover,
+.announcement-banner-dismiss:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+@media print {
+  .announcement-banner {
+    display: none;
+  }
+}
