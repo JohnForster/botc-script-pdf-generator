@@ -1,6 +1,7 @@
 import { type CSSProperties } from "preact";
 import {
   teamColours,
+  titleShadow,
   normalizeColors,
   createGradient,
   createOverlayBackground,
@@ -42,6 +43,7 @@ export function CharacterSheet({
     showSwirls,
     includeMargins,
     solidTitle,
+    titleShadowColor,
     iconScale,
     appearance,
     inlineJinxIcons,
@@ -96,6 +98,7 @@ export function CharacterSheet({
         style={
           {
             "--header-gradient": gradient,
+            "--title-shadow": titleShadow(titleShadowColor),
             "--sidebar-width": options.teensy ? "10mm" : "15mm",
             ...titleStyleVars(options.titleStyle),
             "--icon-scale": (iconScale / 1.7).toString(),

@@ -136,6 +136,12 @@
         justify-content: space-between;
       }
 
+      .site-header-start {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
       .site-header a {
         color: #fff;
         text-decoration: none;
@@ -152,7 +158,11 @@
   </head>
   <body>
     <div class="site-header">
-      <a href="https://ravenswoodstudio.xyz">← Ravenswood Studio</a>
+      <div class="site-header-start">
+        <a href="https://ravenswoodstudio.xyz">← Ravenswood Studio</a>
+        <!-- The editor renders the trans flag easter egg here -->
+        <div id="site-header-slot"></div>
+      </div>
       <div class="kofi-button-container">
         <script
           type="text/javascript"

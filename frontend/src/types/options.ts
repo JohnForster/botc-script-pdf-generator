@@ -124,6 +124,7 @@ export const DEFAULT_OPTIONS: ScriptOptions = {
   showSwirls: true,
   includeMargins: false,
   solidTitle: false,
+  titleShadowColor: "#ccbb88",
   appearance: "normal",
   nightSheetAppearance: "normal",
   nightSheetTravellers: true,

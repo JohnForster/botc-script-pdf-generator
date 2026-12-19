@@ -56,7 +56,7 @@
 
 .teensy .sheet-header span {
   /* filter: drop-shadow(2px 0px 0px #cb8b); */
-  filter: drop-shadow(1px 0px 0px #cb8b);
+  filter: drop-shadow(1px 0px 0px var(--title-shadow, #cb8b));
 }
 
 .teensy .info-sheet-section {

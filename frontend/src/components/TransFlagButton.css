@@ -1,0 +1,49 @@
+.trans-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trans-flag-button,
+.trans-flag-undo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.trans-flag-button svg {
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+
+.trans-flag-button:hover svg,
+.trans-flag-button:focus-visible svg {
+  transform: scale(1.15) rotate(-4deg);
+}
+
+.trans-flag-undo {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.trans-flag-undo:hover,
+.trans-flag-undo:focus-visible {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@media print {
+  .trans-flag {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useId } from "preact/hooks";
 import { Field } from "./Field";
 
@@ -9,6 +10,8 @@ interface SliderProps {
   step: number;
   displayValue?: string;
   onChange: (value: number) => void;
+  /** Extra controls after the value, e.g. a reset IconButton */
+  children?: ComponentChildren;
 }
 
 export function Slider({
@@ -19,6 +22,7 @@ export function Slider({
   step,
   displayValue,
   onChange,
+  children,
 }: SliderProps) {
   const id = useId();
   const fill = ((value - min) / (max - min)) * 100;
@@ -40,6 +44,7 @@ export function Slider({
       <output className="range-value" htmlFor={id}>
         {displayValue ?? value}
       </output>
+      {children}
     </Field>
   );
 }

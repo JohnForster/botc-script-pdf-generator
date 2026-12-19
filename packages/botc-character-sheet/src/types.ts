@@ -83,6 +83,8 @@ export interface ScriptOptions {
   showSwirls: boolean;
   includeMargins: boolean;
   solidTitle: boolean;
+  /** Hex colour of the character sheet title's drop shadow (drawn at 73% opacity). */
+  titleShadowColor: string;
   appearance: AppearanceLevel;
   /** Compactness of the night sheet, independent of the character sheet. */
   nightSheetAppearance: AppearanceLevel;

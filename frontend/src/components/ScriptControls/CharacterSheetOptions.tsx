@@ -1,5 +1,6 @@
 import { ScriptOptions } from "botc-character-sheet";
 import { FieldGroup, Toggle, Select, Slider } from "../ui";
+import { TitleShadowSlider } from "./TitleShadowSlider";
 import { CharacterSheetBackOptions } from "./CharacterSheetBackOptions";
 import {
   APPEARANCE_LABELS,
@@ -71,6 +72,10 @@ export function CharacterSheetOptions({
           label="Solid title"
           checked={options.solidTitle}
           onChange={(value) => onOptionChange("solidTitle", value)}
+        />
+        <TitleShadowSlider
+          color={options.titleShadowColor}
+          onChange={(value) => onOptionChange("titleShadowColor", value)}
         />
         <Toggle
           label="Show author"

@@ -8,7 +8,11 @@ const { cleanup } = await import("@testing-library/preact");
 
 // Usage logging is a network call in production; tests assert on the mock
 export const logUsageMock = mock(() => Promise.resolve());
-mock.module("../utils/logger", () => ({ logUsage: logUsageMock }));
+export const logTransFlagMock = mock(() => Promise.resolve());
+mock.module("../utils/logger", () => ({
+  logUsage: logUsageMock,
+  logTransFlag: logTransFlagMock,
+}));
 
 beforeEach(() => {
   // Nothing in the tests should reach the network unless it opts in
@@ -25,4 +29,5 @@ afterEach(() => {
   sessionStorage.clear();
   window.history.replaceState(null, "", "/");
   logUsageMock.mockClear();
+  logTransFlagMock.mockClear();
 });

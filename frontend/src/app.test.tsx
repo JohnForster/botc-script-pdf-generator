@@ -9,7 +9,7 @@ import {
 import JSON5 from "json5";
 import type { Script } from "botc-script-checker";
 import { App } from "./app";
-import { logUsageMock } from "./test/setup";
+import { logTransFlagMock, logUsageMock } from "./test/setup";
 import {
   makeEntry,
   makeScript,
@@ -572,5 +572,50 @@ describe("App", () => {
       ).toBeNull();
       expect(screen.getByText(/Loading shared script/)).toBeTruthy();
     });
+  });
+});
+
+describe("Trans flag easter egg", () => {
+  test("applies trans pride styling and undoes it", async () => {
+    // The flag renders into index.html's site header
+    const slot = document.createElement("div");
+    slot.id = "site-header-slot";
+    document.body.append(slot);
+    render(<App />);
+    await loadExample();
+    const before = readStoredOptions();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Apply trans pride styling" }),
+    );
+    await waitFor(() =>
+      expect(readStoredOptions().color).toEqual([
+        "#5bcefa",
+        "#ffffff",
+        "#f5a9b8",
+      ]),
+    );
+    expect(logTransFlagMock).toHaveBeenCalledTimes(1);
+    expect(logUsageMock).not.toHaveBeenCalled();
+    const applied = readStoredOptions();
+    expect(applied.solidTitle).toBe(true);
+    expect(applied.titleShadowColor).toBe("#262626");
+    expect(
+      within(section("Character Sheet")).getByLabelText("Title shadow"),
+    ).toHaveProperty("value", "85");
+    expect(metaOf(editorScript()).colour).toEqual(applied.color);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Undo trans pride styling" }),
+    );
+    await waitFor(() =>
+      expect(readStoredOptions().color).toEqual(before.color),
+    );
+    const undone = readStoredOptions();
+    expect(undone.solidTitle).toBe(before.solidTitle);
+    expect(undone.titleShadowColor).toBe(before.titleShadowColor);
+    expect(
+      screen.queryByRole("button", { name: "Undo trans pride styling" }),
+    ).toBeNull();
   });
 });

@@ -92,7 +92,7 @@
 .sheet-header span {
   font-weight: lighter;
   letter-spacing: var(--title-letter-spacing);
-  filter: drop-shadow(2px 0px 0px #cb8b);
+  filter: drop-shadow(2px 0px 0px var(--title-shadow, #cb8b));
   word-spacing: var(--title-word-spacing);
   line-height: var(--title-line-height);
   margin-top: var(--title-margin-top);

@@ -9,6 +9,7 @@ import { useSheetAutoShrink } from "../hooks/useSheetAutoShrink";
 import { useSavedScripts } from "../hooks/useSavedScripts";
 import { useLibraryActions } from "../hooks/useLibraryActions";
 import { useOutputActions } from "../hooks/useOutputActions";
+import { useTransPride } from "../hooks/useTransPride";
 import { useMobileControls } from "../hooks/useMobileControls";
 import { ScriptControls } from "./ScriptControls";
 import { SavedScriptsPanel } from "./SavedScriptsPanel";
@@ -18,6 +19,7 @@ import { ImageModal } from "./ImageModal";
 import { Changelog } from "./Changelog";
 import { AnnouncementBanner } from "./AnnouncementBanner";
 import { MobileControlsToggle } from "./MobileControlsToggle";
+import { TransFlagButton } from "./TransFlagButton";
 
 /** The teensy spread is landscape, so the editor previews it at 80%. */
 const TEENSY_PREVIEW_SCALE = 0.8;
@@ -67,6 +69,13 @@ export function EditMode() {
     updateScriptMetadata: loader.updateScriptMetadata,
   });
 
+  const transPride = useTransPride({
+    script,
+    options,
+    updateOption,
+    onColorChange: metadataOptions.handleColorChange,
+  });
+
   // Last, so auto-save sees the options after the effects above adjust them
   const libraryActions = useLibraryActions({
     library,
@@ -85,6 +94,11 @@ export function EditMode() {
 
   return (
     <>
+      <TransFlagButton
+        onApply={transPride.apply}
+        onUndo={transPride.undo}
+        canUndo={transPride.canUndo}
+      />
       <AnnouncementBanner />
       <div className="app">
         {script && (

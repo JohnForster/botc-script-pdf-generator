@@ -19,6 +19,23 @@ export function parseRgb(hex: string): [number, number, number] {
   return [r, g, b];
 }
 
+/** The title's original drop-shadow colour (#cb8b) */
+export const DEFAULT_TITLE_SHADOW = "rgba(204, 187, 136, 0.73)";
+
+/**
+ * The title drop-shadow colour: the given hex colour at the original
+ * shadow's 73% opacity, or the original colour if it isn't valid hex.
+ */
+export function titleShadow(hex: string | undefined): string {
+  if (!hex) return DEFAULT_TITLE_SHADOW;
+  try {
+    const [r, g, b] = parseRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, 0.73)`;
+  } catch {
+    return DEFAULT_TITLE_SHADOW;
+  }
+}
+
 export function rgbString(r: number, g: number, b: number): string {
   const toHex = (n: number) => {
     const hex = n.toString(16);

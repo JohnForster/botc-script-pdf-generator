@@ -1,7 +1,7 @@
 import { isSupportedLanguage, type ScriptOptions } from "botc-character-sheet";
 import type { ValidationIssue } from "../types/validation";
 import { APPEARANCE_LEVELS, DEFAULT_OPTIONS } from "../types/options";
-import { validateColorField } from "./colorValidation";
+import { isValidHexColor, validateColorField } from "./colorValidation";
 
 type NumericKey<T> = {
   [K in keyof T]: T[K] extends number ? K : never;
@@ -92,6 +92,14 @@ export function mergeAndValidateOptions(saved: unknown): {
     "Saved color option",
     issues,
   );
+
+  if (!isValidHexColor(options.titleShadowColor)) {
+    issues.push({
+      severity: "substituted",
+      message: "'Title shadow' colour was invalid — reset to default.",
+    });
+    options.titleShadowColor = DEFAULT_OPTIONS.titleShadowColor;
+  }
 
   options.dimensions = validateNumericFields(
     options.dimensions,
